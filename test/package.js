@@ -1,0 +1,174 @@
+'use strict';
+
+const { expect } = require('chai');
+const fs = require('fs');
+const path = require('path');
+
+function collectScopeKeys(node, found = new Set()) {
+    if (!node || typeof node !== 'object') {
+        return found;
+    }
+    for (const [key, value] of Object.entries(node)) {
+        if (key.startsWith('scope_')) {
+            found.add(key);
+        }
+        if (value && typeof value === 'object') {
+            collectScopeKeys(value, found);
+        }
+    }
+    return found;
+}
+
+describe('Package Files', () => {
+    let packageJson;
+    let ioPackage;
+    let jsonConfig;
+    let mainJs;
+
+    before(() => {
+        packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
+        ioPackage = JSON.parse(fs.readFileSync(path.join(__dirname, '../io-package.json'), 'utf8'));
+        jsonConfig = JSON.parse(fs.readFileSync(path.join(__dirname, '../admin/jsonConfig.json'), 'utf8'));
+        mainJs = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+    });
+
+    describe('package.json', () => {
+        it('should have lowercase iobroker.volvo-cars name', () => {
+            expect(packageJson.name).to.equal('iobroker.volvo-cars');
+        });
+
+        it('should have valid version', () => {
+            expect(packageJson.version).to.match(/^\d+\.\d+\.\d+$/);
+        });
+
+        it('should have required dependencies', () => {
+            expect(packageJson.dependencies).to.have.property('@iobroker/adapter-core');
+            expect(packageJson.dependencies).to.have.property('axios');
+        });
+
+        it('should have main entry point', () => {
+            expect(packageJson.main).to.equal('main.js');
+        });
+
+        it('should have required scripts', () => {
+            expect(packageJson.scripts).to.have.property('test');
+            expect(packageJson.scripts).to.have.property('lint');
+        });
+
+        it('should require Node.js >= 20', () => {
+            expect(packageJson.engines.node).to.match(/>=20/);
+        });
+    });
+
+    describe('io-package.json', () => {
+        it('should have adapter name volvo-cars without iobroker. prefix', () => {
+            expect(ioPackage.common.name).to.equal('volvo-cars');
+        });
+
+        it('should have valid version matching package.json', () => {
+            expect(ioPackage.common.version).to.equal(packageJson.version);
+        });
+
+        it('should have required common fields', () => {
+            expect(ioPackage.common).to.have.property('titleLang');
+            expect(ioPackage.common).to.have.property('desc');
+            expect(ioPackage.common).to.have.property('authors');
+            expect(ioPackage.common).to.have.property('licenseInformation');
+            expect(ioPackage.common.licenseInformation.license).to.equal('MIT');
+            expect(ioPackage.common).to.have.property('platform');
+            expect(ioPackage.common).to.have.property('mode');
+            expect(ioPackage.common).to.have.property('type');
+        });
+
+        it('should be configured as daemon mode and cloud connection', () => {
+            expect(ioPackage.common.mode).to.equal('daemon');
+            expect(ioPackage.common.connectionType).to.equal('cloud');
+        });
+
+        it('should have required native config fields including custom OAuth callback settings', () => {
+            expect(ioPackage.native).to.have.property('clientId');
+            expect(ioPackage.native).to.have.property('clientSecret');
+            expect(ioPackage.native).to.have.property('vccApiKey');
+            expect(ioPackage.native.redirectUri).to.equal('http://localhost:3000/callback');
+            expect(ioPackage.native.oauthPort).to.equal(3000);
+            expect(ioPackage.native.oauthBindAddress).to.equal('0.0.0.0');
+        });
+
+        it('should have exact 32 Volvo Portal scopes with expected defaults and no legacy scopes', () => {
+            const expectedFalse = [
+                'scope_conve_honk_flash',
+                'scope_conve_unlock',
+                'scope_energy_device_user_id_token_readwrite',
+                'scope_energy_device_wallbox_write',
+                'scope_energy_device_wallbox_control'
+            ];
+            const scopeKeys = Object.keys(ioPackage.native).filter((k) => k.startsWith('scope_'));
+
+            expect(scopeKeys).to.have.lengthOf(32);
+            expect(scopeKeys.filter((k) => k.startsWith('scope_exve_'))).to.be.empty;
+            expect(scopeKeys).to.not.include('scope_vehicle_attributes');
+
+            for (const key of scopeKeys) {
+                if (expectedFalse.includes(key)) {
+                    expect(ioPackage.native[key], `${key} should default to false`).to.equal(false);
+                } else {
+                    expect(ioPackage.native[key], `${key} should default to true`).to.equal(true);
+                }
+            }
+        });
+    });
+
+    describe('Main Files', () => {
+        it('required adapter files should exist', () => {
+            expect(fs.existsSync(path.join(__dirname, '../main.js'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../lib/oauth-server.js'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../lib/volvo-api.js'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../admin/jsonConfig.json'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../README.md'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../LICENSE'))).to.be.true;
+        });
+    });
+
+    describe('Admin jsonConfig.json & Scope Parity', () => {
+        it('should have expected tabs and credential/callback controls', () => {
+            expect(jsonConfig.type).to.equal('tabs');
+            expect(jsonConfig.items).to.have.property('tab_credentials');
+            expect(jsonConfig.items).to.have.property('tab_scopes');
+            expect(jsonConfig.items).to.have.property('tab_settings');
+
+            const creds = jsonConfig.items.tab_credentials.items;
+            expect(creds).to.have.property('clientId');
+            expect(creds).to.have.property('clientSecret');
+            expect(creds).to.have.property('vccApiKey');
+            expect(creds).to.have.property('redirectUri');
+            expect(creds).to.have.property('oauthPort');
+            expect(creds).to.have.property('oauthBindAddress');
+        });
+
+        it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {
+            const scopeItems = jsonConfig.items.tab_scopes.items;
+            const scopeEntries = Object.entries(scopeItems).filter(([key]) => key.startsWith('scope_'));
+            expect(scopeEntries).to.have.lengthOf(32);
+            for (const [key, item] of scopeEntries) {
+                expect(item.md, `${key} should have md: 6`).to.equal(6);
+            }
+        });
+
+        it('should keep 1:1 scope key parity across io-package.json, jsonConfig.json, and main.js', () => {
+            const ioScopeKeys = new Set(Object.keys(ioPackage.native).filter((k) => k.startsWith('scope_')));
+            const uiScopeKeys = collectScopeKeys(jsonConfig.items.tab_scopes.items);
+            const scopeMappingMatch = mainJs.match(/const scopeMapping = \{([\s\S]*?)\n\s*\};/);
+            expect(scopeMappingMatch, 'scopeMapping block not found in main.js').to.not.be.null;
+
+            const mainScopeKeys = new Set();
+            const keyRegex = /'(scope_[^']+)':/g;
+            let match;
+            while ((match = keyRegex.exec(scopeMappingMatch[1])) !== null) {
+                mainScopeKeys.add(match[1]);
+            }
+
+            expect([...uiScopeKeys].sort()).to.deep.equal([...ioScopeKeys].sort());
+            expect([...mainScopeKeys].sort()).to.deep.equal([...ioScopeKeys].sort());
+        });
+    });
+});

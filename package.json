@@ -1,0 +1,56 @@
+{
+  "name": "iobroker.volvo-cars",
+  "version": "0.1.0",
+  "description": "Volvo Cars API integration for ioBroker (Keycloak OAuth2 + PKCE)",
+  "author": {
+    "name": "superflip1",
+    "email": "github@stadler.priv.at"
+  },
+  "homepage": "https://github.com/superflip1/ioBroker.volvo-cars",
+  "license": "MIT",
+  "keywords": [
+    "ioBroker",
+    "volvo",
+    "volvo-cars",
+    "car",
+    "vehicle",
+    "connected vehicle",
+    "oauth2",
+    "pkce",
+    "keycloak",
+    "smart home",
+    "home automation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/superflip1/ioBroker.volvo-cars.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@iobroker/adapter-core": "^3.3.2",
+    "axios": "^1.7.9"
+  },
+  "devDependencies": {
+    "@iobroker/testing": "^5.2.2",
+    "chai": "^4.5.0",
+    "mocha": "^10.8.2"
+  },
+  "main": "main.js",
+  "files": [
+    "admin/",
+    "lib/",
+    "main.js",
+    "io-package.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "mocha test/package.js test/unit.js",
+    "lint": "echo \"No linter configured yet\""
+  },
+  "bugs": {
+    "url": "https://github.com/superflip1/ioBroker.volvo-cars/issues"
+  },
+  "readmeFilename": "README.md"
+}

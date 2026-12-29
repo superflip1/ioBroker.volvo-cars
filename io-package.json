@@ -1,0 +1,156 @@
+{
+  "common": {
+    "name": "volvo-cars",
+    "version": "0.1.0",
+    "tier": 3,
+    "news": {
+      "0.1.0": {
+        "en": "Initial release with Keycloak OAuth2 + PKCE, state CSRF validation, customizable callback URI, and Volvo Developer Portal scope structure",
+        "de": "Erstveröffentlichung mit Keycloak OAuth2 + PKCE, State-CSRF-Prüfung, anpassbarer Callback-URI und Scope-Struktur gemäß Volvo Developer Portal"
+      }
+    },
+    "titleLang": {
+      "en": "Volvo Cars",
+      "de": "Volvo Cars"
+    },
+    "desc": {
+      "en": "Volvo Cars API integration for ioBroker (Keycloak OAuth2 + PKCE)",
+      "de": "Volvo Cars API Integration für ioBroker (Keycloak OAuth2 + PKCE)"
+    },
+    "authors": [
+      "superflip1 <github@stadler.priv.at>"
+    ],
+    "keywords": [
+      "volvo",
+      "volvo-cars",
+      "car",
+      "vehicle",
+      "connected",
+      "oauth2",
+      "pkce",
+      "keycloak",
+      "api"
+    ],
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free",
+      "link": "https://github.com/superflip1/ioBroker.volvo-cars/blob/main/LICENSE"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "volvo.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/superflip1/ioBroker.volvo-cars/main/admin/volvo.png",
+    "readme": "https://github.com/superflip1/ioBroker.volvo-cars/blob/main/README.md",
+    "loglevel": "info",
+    "mode": "daemon",
+    "type": "vehicle",
+    "compact": true,
+    "connectionType": "cloud",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.17"
+      }
+    ]
+  },
+  "native": {
+    "clientId": "",
+    "clientSecret": "",
+    "vccApiKey": "",
+    "redirectUri": "http://localhost:3000/callback",
+    "oauthPort": 3000,
+    "oauthBindAddress": "0.0.0.0",
+    "startOAuth": false,
+    "vin": "",
+    "updateInterval": 300,
+    "accessToken": "",
+    "refreshToken": "",
+    "tokenExpiry": "",
+    "energyConsumptionUnit": "kWh/100km",
+    "fuelConsumptionUnit": "l/100km",
+    "scope_openid": true,
+    "scope_conve_battery_charge_level": true,
+    "scope_conve_brake_status": true,
+    "scope_conve_climatization_start_stop": true,
+    "scope_conve_command_accessibility": true,
+    "scope_conve_commands": true,
+    "scope_conve_connectivity_status": true,
+    "scope_conve_diagnostics_engine_status": true,
+    "scope_conve_diagnostics_workshop": true,
+    "scope_conve_doors_status": true,
+    "scope_conve_engine_start_stop": true,
+    "scope_conve_engine_status": true,
+    "scope_conve_environment": true,
+    "scope_conve_fuel_status": true,
+    "scope_conve_honk_flash": false,
+    "scope_conve_lock": true,
+    "scope_conve_lock_status": true,
+    "scope_conve_navigation": true,
+    "scope_conve_odometer_status": true,
+    "scope_conve_trip_statistics": true,
+    "scope_conve_tyre_status": true,
+    "scope_conve_unlock": false,
+    "scope_conve_vehicle_relation": true,
+    "scope_conve_warnings": true,
+    "scope_conve_windows_status": true,
+    "scope_energy_capability_read": true,
+    "scope_energy_state_read": true,
+    "scope_energy_device_user_id_token_readwrite": false,
+    "scope_energy_device_wallbox_read": true,
+    "scope_energy_device_wallbox_write": false,
+    "scope_energy_device_wallbox_control": false,
+    "scope_location_read": true
+  },
+  "protectedNative": [
+    "clientSecret",
+    "vccApiKey",
+    "accessToken",
+    "refreshToken"
+  ],
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": "Information"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": "Connected to Volvo API",
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.api_requests",
+      "type": "state",
+      "common": {
+        "role": "value",
+        "name": "API Requests today",
+        "type": "number",
+        "read": true,
+        "write": false,
+        "def": 0,
+        "unit": "requests"
+      },
+      "native": {}
+    }
+  ]
+}

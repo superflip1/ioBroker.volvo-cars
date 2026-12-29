@@ -1,0 +1,455 @@
+{
+  "type": "tabs",
+  "items": {
+    "tab_credentials": {
+      "type": "panel",
+      "label": "Credentials",
+      "items": {
+        "_header": {
+          "type": "header",
+          "text": "Volvo Cars API (Keycloak OAuth2 + PKCE)",
+          "size": 3
+        },
+        "_info": {
+          "type": "staticText",
+          "text": "Voraussetzungen und Readme unter https://github.com/superflip1/ioBroker.volvo-cars/blob/main/README.md",
+          "style": {
+            "marginBottom": 15
+          }
+        },
+        "clientId": {
+          "type": "text",
+          "label": "Client ID (z.B. vid-dc-...)",
+          "sm": 12,
+          "md": 6
+        },
+        "clientSecret": {
+          "type": "password",
+          "label": "Client Secret",
+          "sm": 12,
+          "md": 6
+        },
+        "vccApiKey": {
+          "type": "password",
+          "label": "VCC API Key",
+          "sm": 12
+        },
+        "_divider1": {
+          "type": "divider"
+        },
+        "_oauthHeader": {
+          "type": "header",
+          "text": "Autorisierung & Callback",
+          "size": 4
+        },
+        "redirectUri": {
+          "type": "text",
+          "label": "Redirect URI (Callback URL)",
+          "default": "http://localhost:3000/callback",
+          "sm": 12,
+          "md": 6,
+          "help": "Muss exakt mit der im Volvo Developer Portal registrierten Callback-URI übereinstimmen."
+        },
+        "oauthPort": {
+          "type": "number",
+          "label": "Lokaler Callback-Port",
+          "min": 1024,
+          "max": 65535,
+          "default": 3000,
+          "sm": 12,
+          "md": 3,
+          "help": "Lokaler Port des Callback-Servers (darf hinter einem Reverse Proxy vom Redirect-URI-Port abweichen)."
+        },
+        "oauthBindAddress": {
+          "type": "text",
+          "label": "Bind-Adresse",
+          "default": "0.0.0.0",
+          "sm": 12,
+          "md": 3,
+          "help": "0.0.0.0 für Zugriff im LAN, 127.0.0.1 nur lokal."
+        },
+        "_oauthHint": {
+          "type": "staticText",
+          "text": "⚠️ WICHTIG beim Volvo ID Login: Unbedingt \"Remember me\" anhaken! (Mit \"Remember me\": 90 Tage Idle / 180 Tage Max. Ohne: nur 60 Min Idle / 12 Std Max.)",
+          "style": {
+            "marginTop": 8,
+            "marginBottom": 10,
+            "color": "#ff9800",
+            "fontWeight": "bold"
+          }
+        },
+        "startOAuth": {
+          "type": "checkbox",
+          "label": "OAuth-Flow starten (URL in Logs!)",
+          "sm": 12
+        },
+        "_tokenStatus": {
+          "type": "staticText",
+          "text": "✅ Authentifiziert",
+          "style": {
+            "color": "#4caf50",
+            "fontWeight": "bold",
+            "marginTop": 10
+          },
+          "hidden": "!data.refreshToken"
+        }
+      }
+    },
+    "tab_scopes": {
+      "type": "panel",
+      "label": "Scopes (Volvo Portal)",
+      "items": {
+        "_scopesInfo": {
+          "type": "staticText",
+          "text": "ℹ️ Exakt aufgebaut wie im Volvo Developer Portal (inkl. Standard-Auswahl). Nicht in deiner App aktivierte Scopes lehnt Keycloak mit \"invalid_scope\" ab.",
+          "style": {
+            "marginBottom": 15,
+            "color": "#2196f3",
+            "fontWeight": "bold"
+          }
+        },
+        "_baseHeader": {
+          "type": "header",
+          "text": "OpenID Connect (Basis)",
+          "size": 4
+        },
+        "scope_openid": {
+          "type": "checkbox",
+          "label": "openid (erforderlich)",
+          "sm": 12,
+          "md": 6,
+          "disabled": "true",
+          "default": true,
+          "help": "Erforderlich für Volvo ID / OpenID Connect"
+        },
+        "_divider_conve": {
+          "type": "divider"
+        },
+        "_conveHeader": {
+          "type": "header",
+          "text": "Connected Vehicle API",
+          "size": 4
+        },
+        "scope_conve_battery_charge_level": {
+          "type": "checkbox",
+          "label": "conve:battery_charge_level",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_brake_status": {
+          "type": "checkbox",
+          "label": "conve:brake_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_climatization_start_stop": {
+          "type": "checkbox",
+          "label": "conve:climatization_start_stop",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_command_accessibility": {
+          "type": "checkbox",
+          "label": "conve:command_accessibility",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_commands": {
+          "type": "checkbox",
+          "label": "conve:commands",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_connectivity_status": {
+          "type": "checkbox",
+          "label": "conve:connectivity_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_diagnostics_engine_status": {
+          "type": "checkbox",
+          "label": "conve:diagnostics_engine_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_diagnostics_workshop": {
+          "type": "checkbox",
+          "label": "conve:diagnostics_workshop",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_doors_status": {
+          "type": "checkbox",
+          "label": "conve:doors_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_engine_start_stop": {
+          "type": "checkbox",
+          "label": "conve:engine_start_stop",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_engine_status": {
+          "type": "checkbox",
+          "label": "conve:engine_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_environment": {
+          "type": "checkbox",
+          "label": "conve:environment",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_fuel_status": {
+          "type": "checkbox",
+          "label": "conve:fuel_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_honk_flash": {
+          "type": "checkbox",
+          "label": "conve:honk_flash",
+          "sm": 12,
+          "md": 6,
+          "default": false
+        },
+        "scope_conve_lock": {
+          "type": "checkbox",
+          "label": "conve:lock",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_lock_status": {
+          "type": "checkbox",
+          "label": "conve:lock_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_navigation": {
+          "type": "checkbox",
+          "label": "conve:navigation",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_odometer_status": {
+          "type": "checkbox",
+          "label": "conve:odometer_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_trip_statistics": {
+          "type": "checkbox",
+          "label": "conve:trip_statistics",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_tyre_status": {
+          "type": "checkbox",
+          "label": "conve:tyre_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_unlock": {
+          "type": "checkbox",
+          "label": "conve:unlock",
+          "sm": 12,
+          "md": 6,
+          "default": false
+        },
+        "scope_conve_vehicle_relation": {
+          "type": "checkbox",
+          "label": "conve:vehicle_relation",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_warnings": {
+          "type": "checkbox",
+          "label": "conve:warnings",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_conve_windows_status": {
+          "type": "checkbox",
+          "label": "conve:windows_status",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "_divider_energy": {
+          "type": "divider"
+        },
+        "_energyHeader": {
+          "type": "header",
+          "text": "Energy API",
+          "size": 4
+        },
+        "scope_energy_capability_read": {
+          "type": "checkbox",
+          "label": "energy:capability:read",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_energy_state_read": {
+          "type": "checkbox",
+          "label": "energy:state:read",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "_divider_energy_device": {
+          "type": "divider"
+        },
+        "_energyDeviceHeader": {
+          "type": "header",
+          "text": "Energy Device API",
+          "size": 4
+        },
+        "scope_energy_device_user_id_token_readwrite": {
+          "type": "checkbox",
+          "label": "energy_device:user_id_token:readwrite",
+          "sm": 12,
+          "md": 6,
+          "default": false
+        },
+        "scope_energy_device_wallbox_read": {
+          "type": "checkbox",
+          "label": "energy_device:wallbox:read",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        },
+        "scope_energy_device_wallbox_write": {
+          "type": "checkbox",
+          "label": "energy_device:wallbox:write",
+          "sm": 12,
+          "md": 6,
+          "default": false
+        },
+        "scope_energy_device_wallbox_control": {
+          "type": "checkbox",
+          "label": "energy_device:wallbox:control",
+          "sm": 12,
+          "md": 6,
+          "default": false
+        },
+        "_divider_location": {
+          "type": "divider"
+        },
+        "_locationHeader": {
+          "type": "header",
+          "text": "Location API",
+          "size": 4
+        },
+        "scope_location_read": {
+          "type": "checkbox",
+          "label": "location:read",
+          "sm": 12,
+          "md": 6,
+          "default": true
+        }
+      }
+    },
+    "tab_settings": {
+      "type": "panel",
+      "label": "Einstellungen",
+      "items": {
+        "_vehicleHeader": {
+          "type": "header",
+          "text": "Fahrzeugeinstellungen",
+          "size": 4
+        },
+        "vin": {
+          "type": "text",
+          "label": "VIN (!wird noch nicht automatisch erkannt!)",
+          "sm": 12
+        },
+        "updateInterval": {
+          "type": "number",
+          "label": "Update-Intervall (Sekunden)",
+          "min": 60,
+          "max": 3600,
+          "default": 300,
+          "sm": 12,
+          "md": 6
+        },
+        "_intervalInfo": {
+          "type": "staticText",
+          "text": "ℹ️ Empfohlen: 300s = ~288 Requests/Tag bei 10.000 Limit",
+          "style": {
+            "fontSize": 13,
+            "color": "#666",
+            "marginTop": 5
+          }
+        },
+        "_divider6": {
+          "type": "divider"
+        },
+        "_unitsHeader": {
+          "type": "header",
+          "text": "Einheiten",
+          "size": 4
+        },
+        "energyConsumptionUnit": {
+          "type": "select",
+          "label": "Energieverbrauch",
+          "options": [
+            {
+              "value": "kWh/100km",
+              "label": "kWh/100km"
+            },
+            {
+              "value": "mi/kWh",
+              "label": "mi/kWh"
+            }
+          ],
+          "sm": 12,
+          "md": 6
+        },
+        "fuelConsumptionUnit": {
+          "type": "select",
+          "label": "Kraftstoffverbrauch",
+          "options": [
+            {
+              "value": "l/100km",
+              "label": "l/100km"
+            },
+            {
+              "value": "mpg_uk",
+              "label": "mpg (UK)"
+            },
+            {
+              "value": "mpg_us",
+              "label": "mpg (US)"
+            }
+          ],
+          "sm": 12,
+          "md": 6
+        }
+      }
+    }
+  }
+}
