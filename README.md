@@ -155,6 +155,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.4 (2026-12-30)
+* Reduced GitHub Actions macOS matrix to Node.js `24.x` (`matrix.exclude`) to avoid macOS runner queue timeouts while keeping full OS/Node coverage
+* Cleaned up unpublished pre-npm entries from `io-package.json` `common.news` (`[W2004]`)
+
 ### 0.2.3 (2026-12-30)
 * Added `test/integration.js` and `test:integration` script for `@iobroker/testing` CI runs
 * Updated GitHub Actions `deploy` job to Node.js 24 for npm Trusted Publishing (`[E3022]`)

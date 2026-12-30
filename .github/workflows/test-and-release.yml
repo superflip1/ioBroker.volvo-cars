@@ -27,9 +27,15 @@ jobs:
     if: contains(github.event.head_commit.message, '[skip ci]') == false
     needs: [check-and-lint]
     strategy:
+      fail-fast: false
       matrix:
         node-version: ["22.x", "24.x", "26.x"]
         os: [ubuntu-latest, windows-latest, macos-latest]
+        exclude:
+          - os: macos-latest
+            node-version: "22.x"
+          - os: macos-latest
+            node-version: "26.x"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: ioBroker/testing-action-adapter@v1

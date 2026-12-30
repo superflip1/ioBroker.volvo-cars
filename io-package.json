@@ -1,21 +1,21 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "tier": 3,
     "news": {
-      "0.2.3": {
-        "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, and marked technical API scope labels with noTranslation",
-        "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert und technische API-Scope-Labels mit noTranslation markiert",
-        "ru": "Добавлены интеграционные тесты адаптера для CI, рабочий процесс deploy обновлён до Node.js 24 для npm Trusted Publishing, технические метки API scope помечены noTranslation",
-        "pt": "Adicionados testes de integração do adaptador para CI, workflow de deploy atualizado para Node.js 24 para npm Trusted Publishing e rótulos técnicos de escopo da API marcados com noTranslation",
-        "nl": "Adapter-integratietests voor CI toegevoegd, deploy-workflow bijgewerkt naar Node.js 24 voor npm Trusted Publishing en technische API-scope-labels gemarkeerd met noTranslation",
-        "fr": "Ajout des tests d'intégration de l'adaptateur pour CI, mise à jour du workflow de déploiement vers Node.js 24 pour npm Trusted Publishing et marquage des labels de scopes API avec noTranslation",
-        "it": "Aggiunti test di integrazione dell'adapter per CI, aggiornato il workflow di deploy a Node.js 24 per npm Trusted Publishing e contrassegnate le etichette tecniche degli scope API con noTranslation",
-        "es": "Añadidas pruebas de integración del adaptador para CI, flujo de deploy actualizado a Node.js 24 para npm Trusted Publishing y etiquetas técnicas de scopes de API marcadas con noTranslation",
-        "pl": "Dodano testy integracyjne adaptera dla CI, zaktualizowano workflow deploy do Node.js 24 dla npm Trusted Publishing oraz oznaczono techniczne etykiety API scope jako noTranslation",
-        "uk": "Додано інтеграційні тести адаптера для CI, оновлено workflow deploy до Node.js 24 для npm Trusted Publishing та позначено технічні мітки API scope атрибутом noTranslation",
-        "zh-cn": "为 CI 添加适配器集成测试，将部署工作流升级至 Node.js 24 以支持 npm Trusted Publishing，并为技术性 API scope 标签标记 noTranslation"
+      "0.2.4": {
+        "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, reduced macOS CI matrix to prevent runner queue timeouts, and marked technical API scope labels with noTranslation",
+        "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert, macOS-CI-Matrix gegen Runner-Timeouts reduziert und technische API-Scope-Labels mit noTranslation markiert",
+        "ru": "Добавлены интеграционные тесты адаптера для CI, рабочий процесс deploy обновлён до Node.js 24 для npm Trusted Publishing, сокращена матрица macOS CI и технические метки API scope помечены noTranslation",
+        "pt": "Adicionados testes de integração do adaptador para CI, workflow de deploy atualizado para Node.js 24 para npm Trusted Publishing, matriz macOS CI reduzida e rótulos técnicos de escopo da API marcados com noTranslation",
+        "nl": "Adapter-integratietests voor CI toegevoegd, deploy-workflow bijgewerkt naar Node.js 24 voor npm Trusted Publishing, macOS-CI-matrix verkleind en technische API-scope-labels gemarkeerd met noTranslation",
+        "fr": "Ajout des tests d'intégration de l'adaptateur pour CI, mise à jour du workflow de déploiement vers Node.js 24 pour npm Trusted Publishing, réduction de la matrice macOS CI et marquage des labels de scopes API avec noTranslation",
+        "it": "Aggiunti test di integrazione dell'adapter per CI, aggiornato il workflow di deploy a Node.js 24 per npm Trusted Publishing, ridotta la matrice macOS CI e contrassegnate le etichette tecniche degli scope API con noTranslation",
+        "es": "Añadidas pruebas de integración del adaptador para CI, flujo de deploy actualizado a Node.js 24 para npm Trusted Publishing, matriz macOS CI reducida y etiquetas técnicas de scopes de API marcadas con noTranslation",
+        "pl": "Dodano testy integracyjne adaptera dla CI, zaktualizowano workflow deploy do Node.js 24 dla npm Trusted Publishing, zmniejszono macierz macOS CI oraz oznaczono techniczne etykiety API scope jako noTranslation",
+        "uk": "Додано інтеграційні тести адаптера для CI, оновлено workflow deploy до Node.js 24 для npm Trusted Publishing, зменшено матрицю macOS CI та позначено технічні мітки API scope атрибутом noTranslation",
+        "zh-cn": "为 CI 添加适配器集成测试，将部署工作流升级至 Node.js 24 以支持 npm Trusted Publishing，精简 macOS CI 矩阵以避免排队超时，并为技术性 API scope 标签标记 noTranslation"
       },
       "0.2.2": {
         "en": "Prepared for official ioBroker publication: encryptedNative, button read:false, 11-language i18n, English README with German docs, GitHub Actions CI/CD, and non-localhost HTTPS callback example",
@@ -29,58 +29,6 @@
         "pl": "Przygotowano do oficjalnej publikacji w ioBroker: encryptedNative, read:false dla przycisków, i18n w 11 językach, angielski README z niemiecką dokumentacją, GitHub Actions CI/CD i przykład HTTPS callback bez localhost",
         "uk": "Підготовлено до офіційної публікації в ioBroker: encryptedNative, read:false для кнопок, i18n на 11 мовах, англійський README з німецькою документацією, GitHub Actions CI/CD та приклад HTTPS callback без localhost",
         "zh-cn": "已为 ioBroker 官方发布做好准备：encryptedNative、按钮 read:false、11 种语言 i18n、英文 README 及德语文档、GitHub Actions CI/CD 和非 localhost HTTPS 回调示例"
-      },
-      "0.2.1": {
-        "en": "Fixed infinite adapter restart loop when starting OAuth by storing temporary PKCE/state in instance data dir (mode 0600)",
-        "de": "Endlose Adapter-Neustartschleife beim OAuth-Start behoben: temporäre PKCE-/State-Daten werden im Instanz-Datenverzeichnis (0600) gespeichert",
-        "ru": "Исправлен бесконечный цикл перезапуска адаптера при запуске OAuth за счет хранения временных данных PKCE/state в каталоге данных экземпляра (0600)",
-        "pt": "Corrigido loop infinito de reinicialização ao iniciar OAuth armazenando PKCE/state temporários no diretório de dados da instância (0600)",
-        "nl": "Oneindige herstartlus bij starten van OAuth opgelost door tijdelijke PKCE/state op te slaan in de instantiedatamap (0600)",
-        "fr": "Correction de la boucle infinie de redémarrage lors du démarrage OAuth en stockant PKCE/state temporaires dans le dossier de données de l'instance (0600)",
-        "it": "Risolto il loop infinito di riavvio all'avvio di OAuth salvando PKCE/state temporanei nella directory dati dell'istanza (0600)",
-        "es": "Corregido el bucle infinito de reinicio al iniciar OAuth guardando PKCE/state temporales en el directorio de datos de la instancia (0600)",
-        "pl": "Naprawiono nieskończoną pętlę restartów podczas uruchamiania OAuth poprzez zapisywanie tymczasowych danych PKCE/state w katalogu danych instancji (0600)",
-        "uk": "Виправлено нескінченний цикл перезапуску адаптера під час запуску OAuth шляхом збереження тимчасових даних PKCE/state у каталозі даних екземпляра (0600)",
-        "zh-cn": "通过将临时 PKCE/state 存储在实例数据目录（0600）中修复了启动 OAuth 时的无限重启循环"
-      },
-      "0.2.0": {
-        "en": "Security, performance, and architecture hardening, fixed VIN auto-discovery, populated info/fuel range/service hours via Connected Vehicle API v2, enabled ESLint, and removed legacy files",
-        "de": "Security-, Performance- und Architektur-Härtung, VIN-Auto-Erkennung repariert, info/Tank-Reichweite/Service-Stunden über Connected Vehicle API v2 befüllt, ESLint aktiviert und Altlasten entfernt",
-        "ru": "Усилена безопасность, производительность и архитектура, исправлено автообнаружение VIN, добавлены info/запас хода/часы до ТО, включен ESLint и удалены устаревшие файлы",
-        "pt": "Reforço de segurança, desempenho e arquitetura, correção da detecção automática de VIN, preenchimento de info/autonomia/horas de serviço, ESLint ativado e arquivos legados removidos",
-        "nl": "Beveiliging, prestaties en architectuur verbeterd, VIN-autodetectie gerepareerd, info/actieradius/service-uren toegevoegd, ESLint ingeschakeld en verouderde bestanden verwijderd",
-        "fr": "Renforcement sécurité, performances et architecture, détection auto VIN corrigée, info/autonomie/heures de service ajoutées, ESLint activé et fichiers obsolètes supprimés",
-        "it": "Rafforzamento sicurezza, prestazioni e architettura, auto-rilevamento VIN corretto, aggiunti info/autonomia/ore di servizio, ESLint abilitato e rimossi file obsoleti",
-        "es": "Refuerzo de seguridad, rendimiento y arquitectura, autodetección de VIN corregida, info/autonomía/horas de servicio añadidas, ESLint habilitado y archivos obsoletos eliminados",
-        "pl": "Wzmocnienie bezpieczeństwa, wydajności i architektury, naprawa autowykrywania VIN, dodano info/zasięg/godziny do serwisu, włączono ESLint i usunięto stare pliki",
-        "uk": "Посилено безпеку, продуктивність і архітектуру, виправлено автовиявлення VIN, додано info/запас ходу/години до ТО, увімкнено ESLint та видалено застарілі файли",
-        "zh-cn": "增强安全性、性能和架构，修复 VIN 自动发现，通过 Connected Vehicle API v2 填充车辆信息/续航/保养小时数，启用 ESLint 并移除旧文件"
-      },
-      "0.1.1": {
-        "en": "Added HTTPS callback support via ioBroker certificates, manual callback URL fallback, and migrated battery updates to Volvo Energy API v2",
-        "de": "HTTPS-Callback über ioBroker-Zertifikate, manuellen Callback-URL-Fallback und Migration der Batterie-Updates auf Volvo Energy API v2 ergänzt",
-        "ru": "Добавлена поддержка HTTPS callback через сертификаты ioBroker, ручной ввод URL и миграция батареи на Volvo Energy API v2",
-        "pt": "Adicionado suporte a callback HTTPS via certificados do ioBroker, fallback manual de URL e migração da bateria para Volvo Energy API v2",
-        "nl": "HTTPS-callback via ioBroker-certificaten, handmatige callback-URL-fallback en migratie naar Volvo Energy API v2 toegevoegd",
-        "fr": "Ajout du callback HTTPS via certificats ioBroker, fallback URL manuel et migration batterie vers Volvo Energy API v2",
-        "it": "Aggiunto supporto callback HTTPS tramite certificati ioBroker, fallback URL manuale e migrazione batteria a Volvo Energy API v2",
-        "es": "Añadido soporte callback HTTPS mediante certificados de ioBroker, fallback manual de URL y migración de batería a Volvo Energy API v2",
-        "pl": "Dodano obsługę HTTPS callback przez certyfikaty ioBroker, ręczny fallback URL oraz migrację baterii do Volvo Energy API v2",
-        "uk": "Додано підтримку HTTPS callback через сертифікати ioBroker, ручний fallback URL та міграцію батареї на Volvo Energy API v2",
-        "zh-cn": "通过 ioBroker 证书增加 HTTPS 回调支持、手动回调 URL 备用方案，并将电池更新迁移至 Volvo Energy API v2"
-      },
-      "0.1.0": {
-        "en": "Initial release with Keycloak OAuth2 + PKCE, state CSRF validation, customizable callback URI, and Volvo Developer Portal scope structure",
-        "de": "Erstveröffentlichung mit Keycloak OAuth2 + PKCE, State-CSRF-Prüfung, anpassbarer Callback-URI und Scope-Struktur gemäß Volvo Developer Portal",
-        "ru": "Первый выпуск с Keycloak OAuth2 + PKCE, проверкой state CSRF, настраиваемым callback URI и структурой scope Volvo Developer Portal",
-        "pt": "Lançamento inicial com Keycloak OAuth2 + PKCE, validação CSRF de state, callback URI personalizável e escopos do Volvo Developer Portal",
-        "nl": "Eerste release met Keycloak OAuth2 + PKCE, state CSRF-validatie, aanpasbare callback-URI en Volvo Developer Portal scope-structuur",
-        "fr": "Première version avec Keycloak OAuth2 + PKCE, validation CSRF state, URI callback personnalisable et structure de scopes Volvo Developer Portal",
-        "it": "Prima versione con Keycloak OAuth2 + PKCE, validazione CSRF state, callback URI personalizzabile e struttura scope Volvo Developer Portal",
-        "es": "Lanzamiento inicial con Keycloak OAuth2 + PKCE, validación CSRF state, callback URI personalizable y estructura de scopes Volvo Developer Portal",
-        "pl": "Pierwsze wydanie z Keycloak OAuth2 + PKCE, walidacją CSRF state, konfigurowalnym callback URI i strukturą scope Volvo Developer Portal",
-        "uk": "Перший реліз із Keycloak OAuth2 + PKCE, перевіркою state CSRF, налаштовуваним callback URI та структурою scope Volvo Developer Portal",
-        "zh-cn": "首次发布：支持 Keycloak OAuth2 + PKCE、state CSRF 校验、自定义回调 URI 及与 Volvo 开发者门户一致的 Scope 结构"
       }
     },
     "titleLang": {
