@@ -260,7 +260,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_brake_status": {
           "type": "checkbox",
@@ -270,7 +271,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_climatization_start_stop": {
           "type": "checkbox",
@@ -280,7 +282,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_command_accessibility": {
           "type": "checkbox",
@@ -290,7 +293,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_commands": {
           "type": "checkbox",
@@ -300,7 +304,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_connectivity_status": {
           "type": "checkbox",
@@ -310,7 +315,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_diagnostics_engine_status": {
           "type": "checkbox",
@@ -320,7 +326,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_diagnostics_workshop": {
           "type": "checkbox",
@@ -330,7 +337,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_doors_status": {
           "type": "checkbox",
@@ -340,7 +348,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_engine_start_stop": {
           "type": "checkbox",
@@ -350,7 +359,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_engine_status": {
           "type": "checkbox",
@@ -360,7 +370,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_environment": {
           "type": "checkbox",
@@ -370,7 +381,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_fuel_status": {
           "type": "checkbox",
@@ -380,7 +392,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_honk_flash": {
           "type": "checkbox",
@@ -390,7 +403,8 @@
           "default": false,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_lock": {
           "type": "checkbox",
@@ -400,7 +414,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_lock_status": {
           "type": "checkbox",
@@ -410,7 +425,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_navigation": {
           "type": "checkbox",
@@ -420,7 +436,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_odometer_status": {
           "type": "checkbox",
@@ -430,7 +447,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_trip_statistics": {
           "type": "checkbox",
@@ -440,7 +458,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_tyre_status": {
           "type": "checkbox",
@@ -450,7 +469,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_unlock": {
           "type": "checkbox",
@@ -460,7 +480,8 @@
           "default": false,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_vehicle_relation": {
           "type": "checkbox",
@@ -470,7 +491,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_warnings": {
           "type": "checkbox",
@@ -480,7 +502,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_conve_windows_status": {
           "type": "checkbox",
@@ -490,7 +513,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "_divider_energy": {
           "type": "divider"
@@ -508,7 +532,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_energy_state_read": {
           "type": "checkbox",
@@ -518,7 +543,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "_divider_energy_device": {
           "type": "divider"
@@ -536,7 +562,8 @@
           "default": false,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_energy_device_wallbox_read": {
           "type": "checkbox",
@@ -546,7 +573,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_energy_device_wallbox_write": {
           "type": "checkbox",
@@ -556,7 +584,8 @@
           "default": false,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "scope_energy_device_wallbox_control": {
           "type": "checkbox",
@@ -566,7 +595,8 @@
           "default": false,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         },
         "_divider_location": {
           "type": "divider"
@@ -584,7 +614,8 @@
           "default": true,
           "xs": 12,
           "lg": 6,
-          "xl": 6
+          "xl": 6,
+          "noTranslation": true
         }
       }
     }

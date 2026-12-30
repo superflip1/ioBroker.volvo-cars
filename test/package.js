@@ -214,7 +214,13 @@ describe('Package Files', () => {
             const scopeItems = jsonConfig.items.tab_scopes.items;
             for (const [key, item] of Object.entries(scopeItems)) {
                 if (key.startsWith('scope_')) {
-                    expect(enData, `missing en key for ${item.label}`).to.have.property(item.label);
+                    if (key === 'scope_openid') {
+                        expect(item.noTranslation, `${key} should remain translatable for its help text`).to.not.equal(true);
+                        expect(enData, `missing en key for ${item.label}`).to.have.property(item.label);
+                    } else {
+                        expect(item.noTranslation, `${key} should set noTranslation: true`).to.equal(true);
+                        expect(enData, `noTranslation key ${item.label} should not be in translations`).to.not.have.property(item.label);
+                    }
                 }
             }
         });
