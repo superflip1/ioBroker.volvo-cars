@@ -69,7 +69,9 @@ Unlike `ioBroker.volvo` (which signs in using your Volvo ID email, password, and
 | **Local callback port** | `3456` | Port the local HTTP/HTTPS callback server listens on (may differ from Redirect URI port behind a reverse proxy) |
 | **Bind address** | `0.0.0.0` | `0.0.0.0` for LAN access, `127.0.0.1` for local only |
 | **Use HTTPS for callback server** | `true` | Uses ioBroker certificates (`system.certificates` / Let's Encrypt collection); disable when a reverse proxy terminates HTTPS |
-| **Start OAuth flow** | `false` | Starts the callback server and logs the Volvo login URL |
+| **Start OAuth login (open in new tab)** | Button | Starts the callback server without restarting, opens Volvo ID login directly in a new browser tab, and shows the URL below to copy (and in logs) |
+| **Start OAuth flow on save** | `false` | Starts the callback server on save and also shows the login URL in the Admin UI (with copy icon) and in logs |
+| **OAuth Login URL** | *(read-only)* | Displays the active login URL with a copy-to-clipboard icon (not persisted to config) |
 | **Manual callback URL (fallback)** | – | Paste the full redirect URL (`https://...?state=...&code=...`) from your browser if automatic callback fails |
 | **Update interval (seconds)** | `300` | Poll interval (`60`–`3600` s, clamped server-side). Recommended `300` s (~288 cycles/day within Volvo's 10,000 requests/day limit) |
 
