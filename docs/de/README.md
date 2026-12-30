@@ -8,6 +8,15 @@
 
 Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **[Volvo Cars API](https://developer.volvocars.com/)** mit der neuen **Keycloak-Authentifizierung** (`auth.volvocars.com`), verpflichtendem **PKCE (`S256`)**, **`state`-CSRF-Schutz** und **anpassbarer Callback-URI (HTTPS/HTTP + manueller Fallback)** an ioBroker an.
 
+### Warum dieser Adapter? (Offizielles Keycloak OAuth2 + PKCE)
+
+Volvo Cars stellt alle API-Anwendungen vom alten Volvo-ID-System (`volvoid.eu.volvocars.com` / `dc-...`-Clients, Abschaltung nach dem **31. Januar 2027**) auf **Keycloak** (`auth.volvocars.com`) mit verpflichtendem **OAuth2 Authorization Code Flow + PKCE (`S256`)** und Refresh-Token-Rotation um.
+
+Im Unterschied zu `ioBroker.volvo` (Login mit Volvo-ID E-Mail, Passwort und E-Mail-OTP) ist **`ioBroker.volvo-cars` nativ für den offiziellen Volvo Developer Portal Keycloak-OAuth2+PKCE-Flow** mit eigener publizierter App (`vid-dc-...`) ausgelegt:
+- **Kein Volvo-ID-Passwort im Adapter** — die Anmeldung erfolgt ausschließlich direkt auf der offiziellen Volvo-Keycloak-Loginseite.
+- **Granulare Scope-Kontrolle** — es werden nur die explizit gewählten API-Berechtigungen angefordert (z. B. `conve:unlock` oder `conve:honk_flash` gezielt deaktivierbar).
+- **Zukunftssicher für Volvos Keycloak-IAM** — vollständiges PKCE (`S256`), `state`-CSRF-Prüfung, Refresh-Token-Rotation und Energy API v2.
+
 ### Features
 
 - **Keycloak OAuth2 + PKCE (`S256`)**: Kompatibel mit den neuen Volvo `vid-dc-...` Client-IDs (abgelöstes PingFederate/`dc-...` läuft nach dem 31. Januar 2027 aus).

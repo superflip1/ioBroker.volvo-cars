@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "tier": 3,
     "news": {
+      "0.2.6": {
+        "en": "Updated adapter title to 'Volvo Cars (OAuth2)' to clearly distinguish from ioBroker.volvo and documented the official Volvo Keycloak OAuth2 + PKCE migration and scope advantages in README",
+        "de": "Adapter-Titel auf 'Volvo Cars (OAuth2)' zur klaren Abgrenzung von ioBroker.volvo geändert und die offizielle Volvo-Umstellung auf Keycloak OAuth2 + PKCE samt Scope-Vorteilen im README hervorgehoben",
+        "ru": "Заголовок адаптера изменён на 'Volvo Cars (OAuth2)' для чёткого отличия от ioBroker.volvo; в README описан официальный переход Volvo на Keycloak OAuth2 + PKCE и преимущества scopes",
+        "pt": "Título do adaptador atualizado para 'Volvo Cars (OAuth2)' para distinguir claramente do ioBroker.volvo e documentada no README a migração oficial da Volvo para Keycloak OAuth2 + PKCE",
+        "nl": "Adaptertitel gewijzigd naar 'Volvo Cars (OAuth2)' om duidelijk te onderscheiden van ioBroker.volvo en de officiële Volvo Keycloak OAuth2 + PKCE-migratie in README gedocumenteerd",
+        "fr": "Titre de l'adaptateur mis à jour vers 'Volvo Cars (OAuth2)' pour le distinguer clairement de ioBroker.volvo et documentation de la migration officielle Volvo Keycloak OAuth2 + PKCE dans le README",
+        "it": "Titolo dell'adapter aggiornato a 'Volvo Cars (OAuth2)' per distinguerlo chiaramente da ioBroker.volvo e documentata nel README la migrazione ufficiale Volvo a Keycloak OAuth2 + PKCE",
+        "es": "Título del adaptador actualizado a 'Volvo Cars (OAuth2)' para distinguirlo claramente de ioBroker.volvo y documentada en README la migración oficial de Volvo a Keycloak OAuth2 + PKCE",
+        "pl": "Zmieniono tytuł adaptera na 'Volvo Cars (OAuth2)', aby wyraźnie odróżnić go od ioBroker.volvo, oraz opisano w README oficjalną migrację Volvo do Keycloak OAuth2 + PKCE",
+        "uk": "Заголовок адаптера змінено на 'Volvo Cars (OAuth2)' для чіткого розрізнення з ioBroker.volvo та задокументовано офіційний перехід Volvo на Keycloak OAuth2 + PKCE у README",
+        "zh-cn": "将适配器标题更新为 'Volvo Cars (OAuth2)' 以明确区分 ioBroker.volvo，并在 README 中说明了 Volvo 官方迁移至 Keycloak OAuth2 + PKCE 及 scope 优势"
+      },
       "0.2.5": {
         "en": "Fixed encryptedNative token persistence by encrypting accessToken/refreshToken via this.encrypt() before saving, added HTTP 401 token-refresh retry, and stopped 401 error spam during failed polling cycles",
         "de": "Speicherung von encryptedNative-Tokens korrigiert (Verschlüsselung von accessToken/refreshToken über this.encrypt()), automatischen Token-Refresh bei HTTP 401 ergänzt und 401-Logspam bei ungültiger Authentifizierung verhindert",
@@ -45,17 +58,17 @@
       }
     },
     "titleLang": {
-      "en": "Volvo Cars",
-      "de": "Volvo Cars",
-      "ru": "Volvo Cars",
-      "pt": "Volvo Cars",
-      "nl": "Volvo Cars",
-      "fr": "Volvo Cars",
-      "it": "Volvo Cars",
-      "es": "Volvo Cars",
-      "pl": "Volvo Cars",
-      "uk": "Volvo Cars",
-      "zh-cn": "Volvo Cars"
+      "en": "Volvo Cars (OAuth2)",
+      "de": "Volvo Cars (OAuth2)",
+      "ru": "Volvo Cars (OAuth2)",
+      "pt": "Volvo Cars (OAuth2)",
+      "nl": "Volvo Cars (OAuth2)",
+      "fr": "Volvo Cars (OAuth2)",
+      "it": "Volvo Cars (OAuth2)",
+      "es": "Volvo Cars (OAuth2)",
+      "pl": "Volvo Cars (OAuth2)",
+      "uk": "Volvo Cars (OAuth2)",
+      "zh-cn": "Volvo Cars (OAuth2)"
     },
     "desc": {
       "en": "Volvo Cars API integration for ioBroker (Keycloak OAuth2 + PKCE)",

@@ -10,6 +10,15 @@
 
 Connects Volvo vehicles to ioBroker using the official **[Volvo Cars API](https://developer.volvocars.com/)** with **Keycloak OAuth2 + PKCE (`S256`)**, **`state` CSRF protection**, and a **customizable HTTPS callback URI** (plus manual callback URL fallback).
 
+## Why this adapter? (Official Keycloak OAuth2 + PKCE)
+
+Volvo Cars is migrating all API applications from the legacy Volvo ID system (`volvoid.eu.volvocars.com` / `dc-...` clients, shut down after **January 31, 2027**) to **Keycloak** (`auth.volvocars.com`) with mandatory **OAuth2 Authorization Code Flow + PKCE (`S256`)** and refresh token rotation.
+
+Unlike `ioBroker.volvo` (which signs in using your Volvo ID email, password, and email OTP), **`ioBroker.volvo-cars` is built natively for the official Volvo Developer Portal Keycloak OAuth2 + PKCE flow** using your own published application (`vid-dc-...`):
+- **No Volvo ID password stored** in ioBroker — authentication happens exclusively on Volvo's official Keycloak login page.
+- **Granular scope control** — enable only the exact API scopes you want (e.g. leave `conve:unlock` or `conve:honk_flash` disabled).
+- **Future-proof for Volvo's Keycloak IAM** — full PKCE (`S256`), `state` CSRF validation, refresh token rotation, and Energy API v2 support.
+
 ## Features
 
 - **Keycloak OAuth2 + PKCE (`S256`)**: Compatible with new Volvo `vid-dc-...` client IDs (legacy PingFederate `dc-...` expires after January 31, 2027).
@@ -155,6 +164,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.6 (2026-12-30)
+* Updated adapter display title (`titleLang`) to `Volvo Cars (OAuth2)` to clearly distinguish it from `ioBroker.volvo`
+* Added a dedicated section in `README.md` and `docs/de/README.md` explaining Volvo's official Keycloak OAuth2 + PKCE migration and differences from `ioBroker.volvo`
+
 ### 0.2.5 (2026-12-30)
 * Fixed `401 UNAUTHORIZED` after restarts by encrypting `accessToken` and `refreshToken` via `this.encrypt()` before persisting to `encryptedNative` config
 * Added automatic single-retry token refresh on HTTP `401` in `apiRequest()` and early abort in `updateVehicleData()` to prevent cascading `401` log spam
