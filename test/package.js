@@ -1,8 +1,8 @@
 'use strict';
 
 const { expect } = require('chai');
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const REQUIRED_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
 
@@ -59,8 +59,11 @@ describe('Package Files', () => {
             expect(packageJson.scripts.lint).to.include('eslint');
         });
 
-        it('should require Node.js >= 20', () => {
-            expect(packageJson.engines.node).to.match(/>=20/);
+        it('should require Node.js >= 22 and not duplicate mocha/chai', () => {
+            expect(packageJson.engines.node).to.match(/>=22/);
+            expect(packageJson.devDependencies).to.not.have.property('chai');
+            expect(packageJson.devDependencies).to.not.have.property('mocha');
+            expect(packageJson.devDependencies).to.have.property('@alcalzone/release-script-plugin-manual-review');
         });
     });
 
@@ -194,9 +197,10 @@ describe('Package Files', () => {
             expect(creds).to.have.property('updateInterval');
         });
 
-        it('should have identical translation keys across all 11 admin/i18n languages', () => {
+        it('should have identical translation keys across all 11 admin/i18n languages including all scope labels', () => {
             const enPath = path.join(__dirname, '../admin/i18n/en/translations.json');
-            const enKeys = Object.keys(JSON.parse(fs.readFileSync(enPath, 'utf8'))).sort();
+            const enData = JSON.parse(fs.readFileSync(enPath, 'utf8'));
+            const enKeys = Object.keys(enData).sort();
 
             for (const lang of REQUIRED_LANGUAGES) {
                 const filePath = path.join(__dirname, `../admin/i18n/${lang}/translations.json`);
@@ -204,6 +208,36 @@ describe('Package Files', () => {
                 const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
                 expect(Object.keys(data).sort(), `key mismatch in ${lang}`).to.deep.equal(enKeys);
             }
+
+            const scopeItems = jsonConfig.items.tab_scopes.items;
+            for (const [key, item] of Object.entries(scopeItems)) {
+                if (key.startsWith('scope_')) {
+                    expect(enData, `missing en key for ${item.label}`).to.have.property(item.label);
+                }
+            }
+        });
+
+        it('should declare xs, sm, md, lg, xl on all non-header/non-divider jsonConfig items', () => {
+            for (const tab of Object.values(jsonConfig.items)) {
+                for (const [key, item] of Object.entries(tab.items)) {
+                    if (item.type === 'header' || item.type === 'divider') {
+                        continue;
+                    }
+                    expect(item, `${key} missing responsive attrs`).to.include.all.keys(['xs', 'sm', 'md', 'lg', 'xl']);
+                }
+            }
+        });
+
+        it('should use node: built-in prefixes and adapter timers in runtime code', () => {
+            const oauthJs = fs.readFileSync(path.join(__dirname, '../lib/oauth-server.js'), 'utf8');
+            expect(mainJs).to.not.match(/(?<!\.)\bsetInterval\s*\(/);
+            expect(mainJs).to.not.match(/(?<!\.)\bsetTimeout\s*\(/);
+            expect(oauthJs).to.not.match(/(?<!\.)\bsetTimeout\s*\(/);
+            expect(mainJs).to.include("require('node:crypto')");
+            expect(mainJs).to.include("require('node:fs')");
+            expect(mainJs).to.include("require('node:path')");
+            expect(oauthJs).to.include("require('node:http')");
+            expect(oauthJs).to.include("require('node:https')");
         });
 
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {

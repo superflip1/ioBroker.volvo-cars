@@ -8,9 +8,9 @@
 
 const utils = require('@iobroker/adapter-core');
 const axios = require('axios');
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const OAuthServer = require('./lib/oauth-server');
 
 // Volvo Keycloak OAuth2 & API Endpoints
@@ -203,12 +203,12 @@ class Volvo extends utils.Adapter {
                     await this.updateVehicleData();
 
                     if (this.updateInterval) {
-                        clearInterval(this.updateInterval);
+                        this.clearInterval(this.updateInterval);
                         this.updateInterval = null;
                     }
 
                     const intervalSec = this.getUpdateIntervalSec();
-                    this.updateInterval = setInterval(() => {
+                    this.updateInterval = this.setInterval(() => {
                         this.updateVehicleData().catch((err) => {
                             this.log.error(`Fehler im Update-Intervall: ${err.message}`);
                         });
@@ -248,7 +248,7 @@ class Volvo extends utils.Adapter {
      * Plant einen verwalteten Timeout, der in onUnload() sauber abgebrochen wird (PP-09, AP-14)
      */
     scheduleTimeout(fn, delayMs) {
-        const handle = setTimeout(async () => {
+        const handle = this.setTimeout(async () => {
             this.pendingTimeouts.delete(handle);
             try {
                 await fn();
@@ -587,7 +587,7 @@ class Volvo extends utils.Adapter {
             this.log.info(`Lokaler Callback-Server: ${protocol}://${bindAddress}:${oauthPort}${callbackPath}`);
 
             // OAuth Server starten
-            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions, this.log);
+            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions, this.log, this);
 
             const authUrl = this.getAuthorizationUrl();
             await this.persistPendingOAuth();
@@ -874,7 +874,7 @@ class Volvo extends utils.Adapter {
      */
     scheduleCounterReset() {
         if (this.counterResetTimeout) {
-            clearTimeout(this.counterResetTimeout);
+            this.clearTimeout(this.counterResetTimeout);
             this.counterResetTimeout = null;
         }
 
@@ -882,7 +882,7 @@ class Volvo extends utils.Adapter {
         const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
         const timeUntilMidnight = tomorrow - now;
 
-        this.counterResetTimeout = setTimeout(() => {
+        this.counterResetTimeout = this.setTimeout(() => {
             this.counterResetTimeout = null;
             this.apiRequestCount = 0;
             this.setStateChangedAsync('info.api_requests', 0, true).catch(() => {});
@@ -1534,15 +1534,15 @@ class Volvo extends utils.Adapter {
     onUnload(callback) {
         try {
             if (this.updateInterval) {
-                clearInterval(this.updateInterval);
+                this.clearInterval(this.updateInterval);
                 this.updateInterval = null;
             }
             if (this.counterResetTimeout) {
-                clearTimeout(this.counterResetTimeout);
+                this.clearTimeout(this.counterResetTimeout);
                 this.counterResetTimeout = null;
             }
             for (const handle of this.pendingTimeouts) {
-                clearTimeout(handle);
+                this.clearTimeout(handle);
             }
             this.pendingTimeouts.clear();
             if (this.oauthServer) {
