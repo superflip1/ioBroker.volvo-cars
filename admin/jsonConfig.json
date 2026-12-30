@@ -45,10 +45,10 @@
         "redirectUri": {
           "type": "text",
           "label": "Redirect URI (Callback URL)",
-          "default": "http://localhost:3000/callback",
+          "default": "https://localhost:3000/callback",
           "sm": 12,
           "md": 6,
-          "help": "Muss exakt mit der im Volvo Developer Portal registrierten Callback-URI übereinstimmen."
+          "help": "Muss exakt mit der im Volvo Developer Portal registrierten Callback-URI übereinstimmen (Volvo erfordert https://)."
         },
         "oauthPort": {
           "type": "number",
@@ -68,6 +68,19 @@
           "md": 3,
           "help": "0.0.0.0 für Zugriff im LAN, 127.0.0.1 nur lokal."
         },
+        "secure": {
+          "type": "checkbox",
+          "label": "HTTPS für Callback-Server verwenden (Volvo erfordert https://)",
+          "default": true,
+          "sm": 12,
+          "newLine": true,
+          "help": "Aktivieren für direkten HTTPS-Callback mit ioBroker-Zertifikaten. Deaktivieren, wenn ein Reverse Proxy HTTPS davor übernimmt."
+        },
+        "_certs": {
+          "type": "certificates",
+          "hidden": "!data.secure",
+          "sm": 12
+        },
         "_oauthHint": {
           "type": "staticText",
           "text": "⚠️ WICHTIG beim Volvo ID Login: Unbedingt \"Remember me\" anhaken! (Mit \"Remember me\": 90 Tage Idle / 180 Tage Max. Ohne: nur 60 Min Idle / 12 Std Max.)",
@@ -82,6 +95,12 @@
           "type": "checkbox",
           "label": "OAuth-Flow starten (URL in Logs!)",
           "sm": 12
+        },
+        "manualCallbackUrl": {
+          "type": "text",
+          "label": "Manuelle Callback-URL (Fallback)",
+          "sm": 12,
+          "help": "Falls der automatische Callback im Browser fehlschlägt: Komplette URL aus der Browser-Adresszeile (https://...?state=...&code=...) hier einfügen und Speichern."
         },
         "_tokenStatus": {
           "type": "staticText",

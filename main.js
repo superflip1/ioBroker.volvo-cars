@@ -9,16 +9,18 @@
 const utils = require('@iobroker/adapter-core');
 const axios = require('axios');
 const crypto = require('crypto');
+const fs = require('fs');
 const OAuthServer = require('./lib/oauth-server');
 
 // Volvo Keycloak OAuth2 & API Endpoints
 const AUTH_URL = 'https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/auth';
 const TOKEN_URL = 'https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/token';
 const API_BASE_URL = 'https://api.volvocars.com/connected-vehicle/v2';
+const ENERGY_BASE_URL = 'https://api.volvocars.com/energy/v2';
 const LOCATION_BASE_URL = 'https://api.volvocars.com/location';
 
 // Standardwerte für anpassbare Callback-Konfiguration
-const DEFAULT_REDIRECT_URI = 'http://localhost:3000/callback';
+const DEFAULT_REDIRECT_URI = 'https://localhost:3000/callback';
 const DEFAULT_OAUTH_PORT = 3000;
 const DEFAULT_OAUTH_BIND_ADDRESS = '0.0.0.0';
 
@@ -127,16 +129,20 @@ class Volvo extends utils.Adapter {
             const oauthPort = this.getOAuthPort();
             const callbackPath = this.getCallbackPath();
             const bindAddress = this.getOAuthBindAddress();
+            const tlsOptions = this.config.secure ? await this.loadHttpsCertificates() : null;
+            const protocol = tlsOptions ? 'https' : 'http';
 
-            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress);
-            this.log.info(`🚀 OAuth Callback-Server wird auf ${bindAddress}:${oauthPort}${callbackPath} gestartet...`);
+            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions);
+            this.log.info(`🚀 OAuth Callback-Server wird auf ${protocol}://${bindAddress}:${oauthPort}${callbackPath} gestartet...`);
             await this.oauthServer.start();
 
-            // 4. Auth-URL generieren (mit PKCE + state)
+            // 4. Auth-URL generieren (mit PKCE + state) und für manuellen Fallback persistieren
             const authUrl = this.getAuthorizationUrl();
+            await this.persistPendingOAuth();
             this.log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             this.log.info(`🔗 OAuth-Flow gestartet! Redirect URI: ${redirectUri}`);
             this.log.info(`💡 WICHTIG: Beim Volvo ID Login "Remember me" anhaken (90d idle / 180d max statt 60min / 12h)!`);
+            this.log.info(`💡 Fallback: Falls der Browser-Callback fehlschlägt, kopiere die komplette Redirect-URL in "Manuelle Callback-URL" und speichere.`);
             this.log.info(`Auth-URL: ${authUrl}`);
             this.log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
@@ -246,19 +252,55 @@ class Volvo extends utils.Adapter {
             native: {}
         });
     
-        // Prüfe ob Refresh Token vorhanden ist
-	// OAuth2 Authentifizierung
-	//if (this.config.startOAuth && !this.config.refreshToken) {
-	if (this.config.startOAuth) {
-	    // OAuth-Flow starten
-	    await this.startOAuthFlow();
-	} else if (this.config.refreshToken) {
+        // Manueller Callback-URL-Fallback prüfen (vor startOAuth!)
+        const manualCallbackUrl = typeof this.config.manualCallbackUrl === 'string'
+            ? this.config.manualCallbackUrl.trim()
+            : '';
+        let manualAuthCompleted = false;
+
+        if (manualCallbackUrl) {
+            this.log.info('Manuelle Callback-URL erkannt - verarbeite Authorization Code...');
+            this.codeVerifier = this.config.pendingCodeVerifier || null;
+            this.oauthState = this.config.pendingOAuthState || null;
+
+            if (!this.codeVerifier) {
+                this.log.error('Kein aktiver OAuth-Flow (PKCE Code Verifier fehlt). Bitte zuerst "OAuth-Flow starten" aktivieren, dann Callback-URL einfügen.');
+                await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
+                    native: { manualCallbackUrl: '' }
+                });
+                await this.setStateAsync('info.connection', false, true);
+                return;
+            }
+
+            try {
+                const parsed = OAuthServer.parseCallbackInput(manualCallbackUrl, this.oauthState);
+                await this.exchangeAuthorizationCode(parsed.code);
+                await this.clearPendingOAuth();
+                manualAuthCompleted = true;
+                this.log.info('✅ Manuelle OAuth-Authentifizierung erfolgreich abgeschlossen!');
+            } catch (error) {
+                this.log.error(`Manuelle Callback-URL konnte nicht verarbeitet werden: ${error.message}`);
+                await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
+                    native: { manualCallbackUrl: '' }
+                });
+                await this.setStateAsync('info.connection', false, true);
+                return;
+            }
+        }
+
+        // OAuth2 Authentifizierung oder normaler Betrieb
+        if (this.config.startOAuth && !manualAuthCompleted) {
+            // OAuth-Flow starten
+            await this.startOAuthFlow();
+        } else if (this.refreshToken || this.config.refreshToken) {
             this.log.info('Refresh Token gefunden - starte normalen Betrieb');
-            
-            // Token aus Konfiguration laden
-            this.refreshToken = this.config.refreshToken;
-            this.accessToken = this.config.accessToken;
-            this.tokenExpiry = this.config.tokenExpiry ? new Date(this.config.tokenExpiry) : null;
+
+            // Token aus Konfiguration laden (falls nicht gerade frisch über manuellen Fallback gesetzt)
+            if (!manualAuthCompleted) {
+                this.refreshToken = this.config.refreshToken;
+                this.accessToken = this.config.accessToken;
+                this.tokenExpiry = this.config.tokenExpiry ? new Date(this.config.tokenExpiry) : null;
+            }
     
             this.log.debug(`Refresh Token vorhanden: ${this.refreshToken ? 'JA' : 'NEIN'}`);
             this.log.debug(`Access Token vorhanden: ${this.accessToken ? 'JA' : 'NEIN'}`);
@@ -375,6 +417,112 @@ class Volvo extends utils.Adapter {
      */
     getOAuthBindAddress() {
         return (this.config.oauthBindAddress || DEFAULT_OAUTH_BIND_ADDRESS).trim() || DEFAULT_OAUTH_BIND_ADDRESS;
+    }
+
+    /**
+     * Lädt TLS-Zertifikate aus der ioBroker-Zertifikatsverwaltung (system.certificates / Let's Encrypt Collection)
+     */
+    async loadHttpsCertificates() {
+        const resolveCertValue = (val) => {
+            if (typeof val !== 'string') {
+                return '';
+            }
+            const trimmed = val.trim();
+            if (!trimmed) {
+                return '';
+            }
+            if (trimmed.startsWith('-----BEGIN')) {
+                return trimmed;
+            }
+            if (fs.existsSync(trimmed)) {
+                return fs.readFileSync(trimmed, 'utf8');
+            }
+            return trimmed;
+        };
+
+        const certPublicName = this.config.certPublic || 'defaultPublic';
+        const certPrivateName = this.config.certPrivate || 'defaultPrivate';
+        const certChainedName = this.config.certChained || '';
+        const leCollection = this.config.leCollection;
+
+        let key = '';
+        let cert = '';
+        let ca = '';
+
+        // 1. Optional: Let's Encrypt / ACME Collection direkt aus system.certificates
+        if (typeof leCollection === 'string' && leCollection && leCollection !== 'false') {
+            const sysCertObj = await this.getForeignObjectAsync('system.certificates');
+            const collection = sysCertObj?.native?.collections?.[leCollection];
+            if (collection) {
+                key = resolveCertValue(collection.key);
+                cert = resolveCertValue(collection.cert);
+                ca = resolveCertValue(collection.ca);
+            }
+        }
+
+        // 2. Standard-Helper des ioBroker Adapter-Cores (getCertificatesAsync)
+        if ((!key || !cert) && typeof this.getCertificatesAsync === 'function') {
+            try {
+                const res = await this.getCertificatesAsync(certPublicName, certPrivateName, certChainedName);
+                const certs = Array.isArray(res) ? res[0] : res;
+                if (certs) {
+                    key = key || resolveCertValue(certs.key || certs.certPrivate);
+                    cert = cert || resolveCertValue(certs.cert || certs.certPublic);
+                    ca = ca || resolveCertValue(certs.ca || certs.certChained);
+                }
+            } catch (err) {
+                this.log.debug(`getCertificatesAsync fehlgeschlagen: ${err.message}`);
+            }
+        }
+
+        // 3. Fallback: direktes Lesen aus system.certificates
+        if (!key || !cert) {
+            const sysCertObj = await this.getForeignObjectAsync('system.certificates');
+            const stored = sysCertObj?.native?.certificates || {};
+            key = key || resolveCertValue(stored[certPrivateName]);
+            cert = cert || resolveCertValue(stored[certPublicName]);
+            ca = ca || resolveCertValue(stored[certChainedName]);
+        }
+
+        if (!key || !cert) {
+            throw new Error(
+                'HTTPS-Zertifikate konnten nicht geladen werden. Bitte wähle gültige Zertifikate unter ' +
+                '"Systemeinstellungen → Zertifikate" (und in den Adapter-Credentials) oder deaktiviere HTTPS, ' +
+                'falls ein Reverse Proxy HTTPS davor übernimmt.'
+            );
+        }
+
+        return {
+            key,
+            cert,
+            ...(ca ? { ca } : {})
+        };
+    }
+
+    /**
+     * Speichert PKCE codeVerifier & CSRF state persistent für den manuellen Callback-URL-Fallback
+     */
+    async persistPendingOAuth() {
+        await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
+            native: {
+                pendingCodeVerifier: this.codeVerifier || '',
+                pendingOAuthState: this.oauthState || ''
+            }
+        });
+    }
+
+    /**
+     * Löscht temporäre OAuth-Zustandsdaten nach erfolgreichem Token-Austausch
+     */
+    async clearPendingOAuth() {
+        await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
+            native: {
+                pendingCodeVerifier: '',
+                pendingOAuthState: '',
+                manualCallbackUrl: '',
+                startOAuth: false
+            }
+        });
     }
 
     /**
@@ -496,21 +644,27 @@ class Volvo extends utils.Adapter {
             const oauthPort = this.getOAuthPort();
             const callbackPath = this.getCallbackPath();
             const bindAddress = this.getOAuthBindAddress();
+            const tlsOptions = this.config.secure ? await this.loadHttpsCertificates() : null;
+            const protocol = tlsOptions ? 'https' : 'http';
 
             this.log.info('Starte OAuth-Flow (Keycloak + PKCE)...');
             this.log.info(`Redirect URI: ${redirectUri}`);
-            this.log.info(`Lokaler Callback-Server: http://${bindAddress}:${oauthPort}${callbackPath}`);
+            this.log.info(`Lokaler Callback-Server: ${protocol}://${bindAddress}:${oauthPort}${callbackPath}`);
 
             // OAuth Server starten
-            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress);
+            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions);
 
             const authUrl = this.getAuthorizationUrl();
+            await this.persistPendingOAuth();
             this.log.info('═══════════════════════════════════════════════════════');
             this.log.info('WICHTIG: Öffne diese URL in deinem Browser:');
             this.log.info(authUrl);
             this.log.info('💡 TIPP: Beim Volvo ID Login "Remember me" anhaken!');
             this.log.info('   Ohne "Remember me": 60 Min Idle / 12 Std Max');
             this.log.info('   Mit  "Remember me": 90 Tage Idle / 180 Tage Max');
+            this.log.info('💡 FALLBACK: Falls der Browser-Callback fehlschlägt, die komplette');
+            this.log.info('   Redirect-URL (https://...?state=...&code=...) im Admin unter');
+            this.log.info('   "Manuelle Callback-URL (Fallback)" einfügen und Speichern.');
             this.log.info('═══════════════════════════════════════════════════════');
 
             // Warte auf Code (5 Minuten Timeout) mit State-Prüfung
@@ -522,12 +676,8 @@ class Volvo extends utils.Adapter {
             // Code gegen Tokens tauschen
             await this.exchangeAuthorizationCode(code);
 
-            // OAuth-Flow Flag deaktivieren
-            await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-                native: {
-                    startOAuth: false
-                }
-            });
+            // OAuth-Flow Flag & temporäre PKCE/State-Daten zurücksetzen
+            await this.clearPendingOAuth();
 
             this.log.info('✅ OAuth-Flow erfolgreich abgeschlossen!');
 
@@ -567,8 +717,9 @@ class Volvo extends utils.Adapter {
             this.log.debug(`Refresh Token: ${this.refreshToken ? this.refreshToken.substring(0, 20) + '...' : 'KEINER'}`);
             this.log.debug(`Token Expiry: ${this.tokenExpiry.toISOString()}`);
 
-            // Tokens persistent speichern
+            // Tokens persistent speichern & temporäre PKCE/State-Daten zurücksetzen
             await this.saveTokensToConfig();
+            await this.clearPendingOAuth();
 
             // PKCE & State Daten löschen nach erfolgreicher Verwendung
             this.codeVerifier = null;
@@ -685,7 +836,7 @@ class Volvo extends utils.Adapter {
      /**
      * API Request mit automatischem Token-Refresh
      */
-    async apiRequest(method, endpoint, data = null) {
+    async apiRequest(method, endpoint, data = null, options = {}) {
         // Token erneuern wenn nötig
         if (!this.tokenExpiry || this.tokenExpiry < new Date(Date.now() + 60000)) {
             await this.refreshAccessToken();
@@ -694,11 +845,13 @@ class Volvo extends utils.Adapter {
         try {
             this.incrementApiCounter();
 
-            // *** FIX: Location API hat andere Base URL ***
             let fullUrl;
             if (endpoint.startsWith('v1/vehicles/') && endpoint.includes('/location')) {
                 // Location API v1
                 fullUrl = `${LOCATION_BASE_URL}/${endpoint}`;
+            } else if (endpoint.startsWith('energy/v2/')) {
+                // Energy API v2
+                fullUrl = `${ENERGY_BASE_URL}/${endpoint.slice('energy/v2/'.length)}`;
             } else {
                 // Standard Connected Vehicle API v2
                 fullUrl = `${API_BASE_URL}/${endpoint}`;
@@ -708,6 +861,7 @@ class Volvo extends utils.Adapter {
                 method: method,
                 url: fullUrl,
                 headers: {
+                    'Accept': 'application/json',
                     'Authorization': `Bearer ${this.accessToken}`,
                     'vcc-api-key': this.config.vccApiKey,
                     'Content-Type': 'application/json'
@@ -720,12 +874,16 @@ class Volvo extends utils.Adapter {
 
             this.log.debug(`API Request: ${method} ${fullUrl}`);
             const response = await axios(config);
-            
+
             return response.data;
         } catch (error) {
-            this.log.error(`API Request Fehler [${endpoint}]: ${error.message}`);
-            if (error.response) {
-                this.log.error(`Status: ${error.response.status}, Data: ${JSON.stringify(error.response.data)}`);
+            if (options.silent404 && error.response?.status === 404) {
+                this.log.debug(`API Request [${endpoint}]: 404 Resource not found`);
+            } else {
+                this.log.error(`API Request Fehler [${endpoint}]: ${error.message}`);
+                if (error.response) {
+                    this.log.error(`Status: ${error.response.status}, Data: ${JSON.stringify(error.response.data)}`);
+                }
             }
             throw error;
         }
@@ -846,7 +1004,10 @@ class Volvo extends utils.Adapter {
             'chargeLevel': { type: 'number', role: 'value.battery', name: 'Ladestand', unit: '%' },
             'distanceToEmpty': { type: 'number', role: 'value.distance', name: 'Elektrische Reichweite', unit: 'km' },
             'timeToFullyCharged': { type: 'number', role: 'value', name: 'Zeit bis vollgeladen', unit: 'min' },
-            'isCharging': { type: 'boolean', role: 'indicator', name: 'Lädt' }
+            'isCharging': { type: 'boolean', role: 'indicator', name: 'Lädt' },
+            'chargerConnectionStatus': { type: 'string', role: 'text', name: 'Ladekabel Status' },
+            'chargingStatus': { type: 'string', role: 'text', name: 'Ladestatus' },
+            'targetChargeLevel': { type: 'number', role: 'value.battery', name: 'Zielladestand', unit: '%' }
         });
 
         // Doors
@@ -968,7 +1129,7 @@ class Volvo extends utils.Adapter {
         
         try {
             // *** Location API v1 - WICHTIG: anderer Endpoint-Pfad! ***
-            const data = await this.apiRequest('GET', `v1/vehicles/${this.vin}/location`);
+            const data = await this.apiRequest('GET', `v1/vehicles/${this.vin}/location`, null, { silent404: true });
             if (data && data.data) {
                 // Gemäß Spezifikation: GeoJSON Feature Format
                 if (data.data.geometry && data.data.geometry.coordinates) {
@@ -1148,41 +1309,57 @@ class Volvo extends utils.Adapter {
 
 
     async updateBattery() {
-        if (!this.config.scope_conve_battery_charge_level && !this.config.scope_energy_state_read) {
-            this.log.debug('Battery-Updates übersprungen: Scope nicht aktiviert');
+        if (!this.config.scope_energy_state_read) {
+            this.log.debug('Battery-Updates übersprungen: Scope "energy:state:read" nicht aktiviert');
             return;
         }
-        
+
         try {
-            const data = await this.apiRequest('GET', `vehicles/${this.vin}/recharge-status`);
-            if (data && data.data) {
-                // *** FIX: Neues Format mit .value ***
-                if (data.data.batteryChargeLevel?.value !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.chargeLevel`, data.data.batteryChargeLevel.value, true);
-                } else if (data.data.batteryChargeLevel !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.chargeLevel`, data.data.batteryChargeLevel, true);
-                }
-                
-                if (data.data.electricRange?.value !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.distanceToEmpty`, data.data.electricRange.value / 1000, true);
-                } else if (data.data.electricRange !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.distanceToEmpty`, data.data.electricRange / 1000, true);
-                }
-                
-                if (data.data.estimatedChargingTime?.value !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.timeToFullyCharged`, data.data.estimatedChargingTime.value, true);
-                } else if (data.data.estimatedChargingTime !== undefined) {
-                    await this.setStateAsync(`${this.vin}.battery.timeToFullyCharged`, data.data.estimatedChargingTime, true);
-                }
-                
-                // Charging Status
-                const chargingStatus = data.data.chargingSystemStatus?.value || data.data.chargingSystemStatus;
-                await this.setStateAsync(`${this.vin}.battery.isCharging`, 
-                    chargingStatus === 'CHARGING_SYSTEM_CHARGING', true);
+            const data = await this.apiRequest('GET', `energy/v2/vehicles/${this.vin}/state`, null, { silent404: true });
+            const state = data?.data || data;
+            if (!state || typeof state !== 'object') {
+                return;
             }
+
+            const getOkValue = (res) => (res && res.status === 'OK' && res.value !== undefined ? res.value : undefined);
+
+            const chargeLevel = getOkValue(state.batteryChargeLevel);
+            if (chargeLevel !== undefined) {
+                await this.setStateAsync(`${this.vin}.battery.chargeLevel`, chargeLevel, true);
+            }
+
+            const electricRange = getOkValue(state.electricRange);
+            if (electricRange !== undefined) {
+                const unit = state.electricRange?.unit;
+                const rangeKm = unit === 'm' ? electricRange / 1000 : electricRange;
+                await this.setStateAsync(`${this.vin}.battery.distanceToEmpty`, rangeKm, true);
+            }
+
+            const timeToTarget = getOkValue(state.estimatedChargingTimeToTargetBatteryChargeLevel);
+            if (timeToTarget !== undefined) {
+                await this.setStateAsync(`${this.vin}.battery.timeToFullyCharged`, timeToTarget, true);
+            }
+
+            const chargingStatus = getOkValue(state.chargingStatus);
+            if (chargingStatus !== undefined) {
+                await this.setStateAsync(`${this.vin}.battery.chargingStatus`, chargingStatus, true);
+                await this.setStateAsync(`${this.vin}.battery.isCharging`, chargingStatus === 'CHARGING', true);
+            }
+
+            const chargerConnectionStatus = getOkValue(state.chargerConnectionStatus);
+            if (chargerConnectionStatus !== undefined) {
+                await this.setStateAsync(`${this.vin}.battery.chargerConnectionStatus`, chargerConnectionStatus, true);
+            }
+
+            const targetChargeLevel = getOkValue(state.targetBatteryChargeLevel);
+            if (targetChargeLevel !== undefined) {
+                await this.setStateAsync(`${this.vin}.battery.targetChargeLevel`, targetChargeLevel, true);
+            }
+
+            this.log.debug('Energy API v2 Batteriestatus aktualisiert');
         } catch (error) {
-            if (error.message.includes('404')) {
-                this.log.debug('Battery-Status nicht verfügbar (404) - Vermutlich kein Elektro/Hybrid Fahrzeug');
+            if (error.response?.status === 404 || error.message.includes('404')) {
+                this.log.debug('Energy API v2 State nicht verfügbar (404) - Vermutlich kein Elektro/Hybrid Fahrzeug');
             } else {
                 this.log.debug(`Fehler beim Abrufen des Batteriestands: ${error.message}`);
             }

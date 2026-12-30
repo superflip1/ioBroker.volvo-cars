@@ -85,13 +85,26 @@ describe('Package Files', () => {
             expect(ioPackage.common.connectionType).to.equal('cloud');
         });
 
-        it('should have required native config fields including custom OAuth callback settings', () => {
+        it('should have required native config fields including custom OAuth callback, HTTPS, and fallback settings', () => {
             expect(ioPackage.native).to.have.property('clientId');
             expect(ioPackage.native).to.have.property('clientSecret');
             expect(ioPackage.native).to.have.property('vccApiKey');
-            expect(ioPackage.native.redirectUri).to.equal('http://localhost:3000/callback');
+            expect(ioPackage.native.redirectUri).to.equal('https://localhost:3000/callback');
             expect(ioPackage.native.oauthPort).to.equal(3000);
             expect(ioPackage.native.oauthBindAddress).to.equal('0.0.0.0');
+            expect(ioPackage.native.secure).to.equal(true);
+            expect(ioPackage.native).to.have.property('certPublic', 'defaultPublic');
+            expect(ioPackage.native).to.have.property('certPrivate', 'defaultPrivate');
+            expect(ioPackage.native).to.have.property('certChained', '');
+            expect(ioPackage.native).to.have.property('leCollection', '');
+            expect(ioPackage.native).to.have.property('manualCallbackUrl', '');
+            expect(ioPackage.native).to.have.property('pendingCodeVerifier', '');
+            expect(ioPackage.native).to.have.property('pendingOAuthState', '');
+            expect(ioPackage.protectedNative).to.include.members([
+                'manualCallbackUrl',
+                'pendingCodeVerifier',
+                'pendingOAuthState'
+            ]);
         });
 
         it('should have exact 32 Volvo Portal scopes with expected defaults and no legacy scopes', () => {
@@ -143,6 +156,10 @@ describe('Package Files', () => {
             expect(creds).to.have.property('redirectUri');
             expect(creds).to.have.property('oauthPort');
             expect(creds).to.have.property('oauthBindAddress');
+            expect(creds).to.have.property('secure');
+            expect(creds).to.have.property('_certs');
+            expect(creds._certs.type).to.equal('certificates');
+            expect(creds).to.have.property('manualCallbackUrl');
         });
 
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {

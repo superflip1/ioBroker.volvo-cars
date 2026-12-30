@@ -150,4 +150,46 @@ describe('OAuthServer Unit Tests', () => {
         server.stop();
         expect(server.isServerRunning()).to.equal(false);
     });
+
+    it('should detect HTTPS mode when TLS options are provided', () => {
+        const httpServer = new OAuthServer(0, '/callback', '127.0.0.1');
+        expect(httpServer.isHttps).to.equal(false);
+
+        const httpsServer = new OAuthServer(0, '/callback', '127.0.0.1', { key: 'dummy-key', cert: 'dummy-cert' });
+        expect(httpsServer.isHttps).to.equal(true);
+    });
+
+    describe('parseCallbackInput()', () => {
+        it('should extract code and validate state from a full callback URL', () => {
+            const result = OAuthServer.parseCallbackInput(
+                'https://io.example.com:3456/callback?state=abc123&code=my-auth-code',
+                'abc123'
+            );
+            expect(result).to.deep.equal({ code: 'my-auth-code', stateValidated: true });
+        });
+
+        it('should reject mismatched state parameter', () => {
+            expect(() => OAuthServer.parseCallbackInput(
+                'https://io.example.com:3456/callback?state=wrong&code=my-auth-code',
+                'expected'
+            )).to.throw('OAuth state mismatch');
+        });
+
+        it('should reject OAuth error response parameters', () => {
+            expect(() => OAuthServer.parseCallbackInput(
+                'https://io.example.com:3456/callback?error=invalid_scope&error_description=Bad+scope'
+            )).to.throw('OAuth Error: invalid_scope (Bad scope)');
+        });
+
+        it('should reject URL without code parameter', () => {
+            expect(() => OAuthServer.parseCallbackInput(
+                'https://io.example.com:3456/callback?state=abc123'
+            )).to.throw('Kein Authorization Code');
+        });
+
+        it('should accept a raw authorization code as fallback', () => {
+            const result = OAuthServer.parseCallbackInput('raw-code-xyz', 'abc123');
+            expect(result).to.deep.equal({ code: 'raw-code-xyz', stateValidated: false });
+        });
+    });
 });

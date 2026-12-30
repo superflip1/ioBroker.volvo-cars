@@ -1,9 +1,13 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "tier": 3,
     "news": {
+      "0.1.1": {
+        "en": "Added HTTPS callback support via ioBroker certificates, manual callback URL fallback, and migrated battery updates to Volvo Energy API v2",
+        "de": "HTTPS-Callback über ioBroker-Zertifikate, manuellen Callback-URL-Fallback und Migration der Batterie-Updates auf Volvo Energy API v2 ergänzt"
+      },
       "0.1.0": {
         "en": "Initial release with Keycloak OAuth2 + PKCE, state CSRF validation, customizable callback URI, and Volvo Developer Portal scope structure",
         "de": "Erstveröffentlichung mit Keycloak OAuth2 + PKCE, State-CSRF-Prüfung, anpassbarer Callback-URI und Scope-Struktur gemäß Volvo Developer Portal"
@@ -65,9 +69,17 @@
     "clientId": "",
     "clientSecret": "",
     "vccApiKey": "",
-    "redirectUri": "http://localhost:3000/callback",
+    "redirectUri": "https://localhost:3000/callback",
     "oauthPort": 3000,
     "oauthBindAddress": "0.0.0.0",
+    "secure": true,
+    "certPublic": "defaultPublic",
+    "certPrivate": "defaultPrivate",
+    "certChained": "",
+    "leCollection": "",
+    "manualCallbackUrl": "",
+    "pendingCodeVerifier": "",
+    "pendingOAuthState": "",
     "startOAuth": false,
     "vin": "",
     "updateInterval": 300,
@@ -113,7 +125,10 @@
     "clientSecret",
     "vccApiKey",
     "accessToken",
-    "refreshToken"
+    "refreshToken",
+    "manualCallbackUrl",
+    "pendingCodeVerifier",
+    "pendingOAuthState"
   ],
   "objects": [],
   "instanceObjects": [

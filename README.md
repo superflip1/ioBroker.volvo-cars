@@ -41,10 +41,12 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 | **Client ID** | – | Client ID aus dem Volvo Developer Portal (z.B. `vid-dc-...`) |
 | **Client Secret** | – | Client Secret aus dem Volvo Developer Portal |
 | **VCC API Key** | – | VCC API Key aus dem Developer Portal |
-| **Redirect URI (Callback URL)** | `http://localhost:3000/callback` | Exakt die im Developer Portal eingetragene Callback-URI |
-| **Lokaler Callback-Port** | `3000` | Port des lokalen HTTP-Servers (darf hinter einem Reverse Proxy vom Redirect-URI-Port abweichen) |
+| **Redirect URI (Callback URL)** | `https://localhost:3000/callback` | Exakt die im Developer Portal eingetragene Callback-URI (Volvo erfordert `https://`) |
+| **Lokaler Callback-Port** | `3000` | Port des lokalen HTTP/HTTPS-Servers (darf hinter einem Reverse Proxy vom Redirect-URI-Port abweichen) |
 | **Bind-Adresse** | `0.0.0.0` | `0.0.0.0` für LAN-Zugriff, `127.0.0.1` nur lokal |
+| **HTTPS für Callback-Server verwenden** | `true` | Nutzt ioBroker-Zertifikate (`system.certificates` / Let's Encrypt Collection); deaktivieren hinter einem Reverse Proxy |
 | **OAuth-Flow starten** | `false` | Startet den Callback-Server und gibt den Login-Link in den Logs aus |
+| **Manuelle Callback-URL (Fallback)** | – | Komplette Redirect-URL (`https://...?state=...&code=...`) aus der Browser-Adresszeile einfügen, falls der automatische Callback fehlschlägt |
 
 #### OAuth2 Authentifizierung & Session-Laufzeit
 
@@ -66,6 +68,7 @@ Refresh-Token-Rotation ist bei Keycloak standardmäßig aktiv; der Adapter speic
 - **Token:** `https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/token`
 - **Token Auth:** HTTP Basic (`client_secret_basic`)
 - **Connected Vehicle API:** `https://api.volvocars.com/connected-vehicle/v2`
+- **Energy API v2:** `https://api.volvocars.com/energy/v2`
 - **Location API:** `https://api.volvocars.com/location`
 
 ### Tests
@@ -75,6 +78,12 @@ npm test
 ```
 
 ### Changelog
+
+#### 0.1.1 (2026-12-30)
+* Added HTTPS support in `OAuthServer` using ioBroker certificates (`system.certificates` / Let's Encrypt collections)
+* Added manual Callback-URL fallback (`manualCallbackUrl`) with persisted PKCE verifier & `state`
+* Migrated `updateBattery()` from deprecated `recharge-status` to Volvo Energy API v2 (`/energy/v2/vehicles/{vin}/state`)
+* Added `chargerConnectionStatus`, `chargingStatus`, and `targetChargeLevel` battery states
 
 #### 0.1.0 (2026-12-30)
 * Initial release of `iobroker.volvo-cars`
