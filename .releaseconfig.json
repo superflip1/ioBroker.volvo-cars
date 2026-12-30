@@ -1,0 +1,10 @@
+{
+  "plugins": [
+    "iobroker",
+    "license",
+    "manual-review"
+  ],
+  "exec": {
+    "before_check": "npm run lint && npm test"
+  }
+}

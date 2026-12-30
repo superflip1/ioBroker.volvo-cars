@@ -4,6 +4,8 @@ const { expect } = require('chai');
 const fs = require('fs');
 const path = require('path');
 
+const REQUIRED_LANGUAGES = ['en', 'de', 'ru', 'pt', 'nl', 'fr', 'it', 'es', 'pl', 'uk', 'zh-cn'];
+
 function collectScopeKeys(node, found = new Set()) {
     if (!node || typeof node !== 'object') {
         return found;
@@ -53,6 +55,7 @@ describe('Package Files', () => {
         it('should have required scripts', () => {
             expect(packageJson.scripts).to.have.property('test');
             expect(packageJson.scripts).to.have.property('lint');
+            expect(packageJson.scripts).to.have.property('release');
             expect(packageJson.scripts.lint).to.include('eslint');
         });
 
@@ -81,17 +84,25 @@ describe('Package Files', () => {
             expect(ioPackage.common).to.have.property('type');
         });
 
+        it('should have all 11 languages in titleLang, desc, and news', () => {
+            expect(ioPackage.common.titleLang).to.include.all.keys(REQUIRED_LANGUAGES);
+            expect(ioPackage.common.desc).to.include.all.keys(REQUIRED_LANGUAGES);
+            for (const [ver, entry] of Object.entries(ioPackage.common.news)) {
+                expect(entry, `news[${ver}] missing languages`).to.include.all.keys(REQUIRED_LANGUAGES);
+            }
+        });
+
         it('should be configured as daemon mode and cloud connection', () => {
             expect(ioPackage.common.mode).to.equal('daemon');
             expect(ioPackage.common.connectionType).to.equal('cloud');
         });
 
-        it('should have required native config fields including custom OAuth callback, HTTPS, and fallback settings', () => {
+        it('should have required native config fields including non-localhost HTTPS callback and encryptedNative', () => {
             expect(ioPackage.native).to.have.property('clientId');
             expect(ioPackage.native).to.have.property('clientSecret');
             expect(ioPackage.native).to.have.property('vccApiKey');
-            expect(ioPackage.native.redirectUri).to.equal('https://localhost:3000/callback');
-            expect(ioPackage.native.oauthPort).to.equal(3000);
+            expect(ioPackage.native.redirectUri).to.equal('https://your-iobroker.example.com:3456/callback');
+            expect(ioPackage.native.oauthPort).to.equal(3456);
             expect(ioPackage.native.oauthBindAddress).to.equal('0.0.0.0');
             expect(ioPackage.native.secure).to.equal(true);
             expect(ioPackage.native).to.have.property('certPublic', 'defaultPublic');
@@ -101,9 +112,11 @@ describe('Package Files', () => {
             expect(ioPackage.native).to.have.property('manualCallbackUrl', '');
             expect(ioPackage.native).to.not.have.property('pendingCodeVerifier');
             expect(ioPackage.native).to.not.have.property('pendingOAuthState');
+
             expect(ioPackage.protectedNative).to.include('manualCallbackUrl');
             expect(ioPackage.protectedNative).to.not.include('pendingCodeVerifier');
             expect(ioPackage.protectedNative).to.not.include('pendingOAuthState');
+            expect([...ioPackage.encryptedNative].sort()).to.deep.equal([...ioPackage.protectedNative].sort());
         });
 
         it('should have exact 32 Volvo Portal scopes with expected defaults and no legacy scopes', () => {
@@ -130,7 +143,7 @@ describe('Package Files', () => {
         });
     });
 
-    describe('Main Files', () => {
+    describe('Main Files & Publishing Artifacts', () => {
         it('should not contain removed unused unit settings', () => {
             expect(ioPackage.native).to.not.have.property('energyConsumptionUnit');
             expect(ioPackage.native).to.not.have.property('fuelConsumptionUnit');
@@ -138,13 +151,16 @@ describe('Package Files', () => {
             expect(jsonConfig.items.tab_credentials.items).to.not.have.property('fuelConsumptionUnit');
         });
 
-        it('required adapter files should exist and legacy leftovers should be removed', () => {
+        it('required adapter and CI/CD files should exist and legacy leftovers should be removed', () => {
             expect(fs.existsSync(path.join(__dirname, '../main.js'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../lib/oauth-server.js'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../admin/jsonConfig.json'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../README.md'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../docs/de/README.md'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../LICENSE'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../.gitattributes'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../.releaseconfig.json'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../.github/workflows/test-and-release.yml'))).to.be.true;
 
             expect(fs.existsSync(path.join(__dirname, '../lib/volvo-api.js'))).to.be.false;
             expect(fs.existsSync(path.join(__dirname, '../DEVELOPMENT.md'))).to.be.false;
@@ -153,11 +169,12 @@ describe('Package Files', () => {
         });
     });
 
-    describe('Admin jsonConfig.json & Scope Parity', () => {
-        it('should have 2 clean tabs (Konfiguration & Scopes) with all controls', () => {
+    describe('Admin jsonConfig.json, i18n & Scope Parity', () => {
+        it('should enable i18n and have 2 clean tabs (Configuration & Scopes) with all controls', () => {
+            expect(jsonConfig.i18n).to.equal(true);
             expect(jsonConfig.type).to.equal('tabs');
             expect(Object.keys(jsonConfig.items)).to.deep.equal(['tab_credentials', 'tab_scopes']);
-            expect(jsonConfig.items.tab_credentials.label).to.equal('Konfiguration');
+            expect(jsonConfig.items.tab_credentials.label).to.equal('Configuration');
             expect(jsonConfig.items).to.not.have.property('tab_settings');
 
             const creds = jsonConfig.items.tab_credentials.items;
@@ -166,13 +183,27 @@ describe('Package Files', () => {
             expect(creds).to.have.property('vccApiKey');
             expect(creds).to.have.property('vin');
             expect(creds).to.have.property('redirectUri');
+            expect(creds.redirectUri.default).to.equal('https://your-iobroker.example.com:3456/callback');
             expect(creds).to.have.property('oauthPort');
+            expect(creds.oauthPort.default).to.equal(3456);
             expect(creds).to.have.property('oauthBindAddress');
             expect(creds).to.have.property('secure');
             expect(creds).to.have.property('_certs');
             expect(creds._certs.type).to.equal('certificates');
             expect(creds).to.have.property('manualCallbackUrl');
             expect(creds).to.have.property('updateInterval');
+        });
+
+        it('should have identical translation keys across all 11 admin/i18n languages', () => {
+            const enPath = path.join(__dirname, '../admin/i18n/en/translations.json');
+            const enKeys = Object.keys(JSON.parse(fs.readFileSync(enPath, 'utf8'))).sort();
+
+            for (const lang of REQUIRED_LANGUAGES) {
+                const filePath = path.join(__dirname, `../admin/i18n/${lang}/translations.json`);
+                expect(fs.existsSync(filePath), `missing translations for ${lang}`).to.be.true;
+                const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+                expect(Object.keys(data).sort(), `key mismatch in ${lang}`).to.deep.equal(enKeys);
+            }
         });
 
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {

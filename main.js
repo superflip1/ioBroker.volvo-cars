@@ -35,8 +35,8 @@ const CONFIG = {
     API_RATE_LIMIT_DAILY: 10000,
     API_RATE_LIMIT_WARN: 9000,
     RATE_LIMIT_BACKOFF_MS: 60000,
-    DEFAULT_REDIRECT_URI: 'https://localhost:3000/callback',
-    DEFAULT_OAUTH_PORT: 3000,
+    DEFAULT_REDIRECT_URI: 'https://your-iobroker.example.com:3456/callback',
+    DEFAULT_OAUTH_PORT: 3456,
     DEFAULT_OAUTH_BIND_ADDRESS: '0.0.0.0'
 };
 
@@ -1015,14 +1015,14 @@ class Volvo extends utils.Adapter {
 
         // Commands (Buttons)
         await this.createChannelObjects(vin, 'commands', 'Befehle', {
-            'lock': { type: 'boolean', role: 'button', name: 'Verriegeln', write: true },
-            'climatizationStart': { type: 'boolean', role: 'button', name: 'Klimatisierung Start', write: true },
-            'climatizationStop': { type: 'boolean', role: 'button', name: 'Klimatisierung Stop', write: true },
-            'flash': { type: 'boolean', role: 'button', name: 'Blinken', write: true },
-            'honk': { type: 'boolean', role: 'button', name: 'Hupen', write: true },
-            'honkAndFlash': { type: 'boolean', role: 'button', name: 'Hupen & Blinken', write: true },
-            'engineStart': { type: 'boolean', role: 'button', name: 'Motor starten', write: true },
-            'engineStop': { type: 'boolean', role: 'button', name: 'Motor stoppen', write: true }
+            'lock': { type: 'boolean', role: 'button', name: 'Verriegeln', read: false, write: true },
+            'climatizationStart': { type: 'boolean', role: 'button', name: 'Klimatisierung Start', read: false, write: true },
+            'climatizationStop': { type: 'boolean', role: 'button', name: 'Klimatisierung Stop', read: false, write: true },
+            'flash': { type: 'boolean', role: 'button', name: 'Blinken', read: false, write: true },
+            'honk': { type: 'boolean', role: 'button', name: 'Hupen', read: false, write: true },
+            'honkAndFlash': { type: 'boolean', role: 'button', name: 'Hupen & Blinken', read: false, write: true },
+            'engineStart': { type: 'boolean', role: 'button', name: 'Motor starten', read: false, write: true },
+            'engineStop': { type: 'boolean', role: 'button', name: 'Motor stoppen', read: false, write: true }
         });
 
         // States subscribieren
@@ -1046,7 +1046,7 @@ class Volvo extends utils.Adapter {
                     name: config.name,
                     type: config.type,
                     role: config.role,
-                    read: true,
+                    read: config.read !== undefined ? config.read : true,
                     write: config.write || false,
                     unit: config.unit || undefined
                 },
