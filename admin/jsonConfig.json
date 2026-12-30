@@ -3,7 +3,7 @@
   "items": {
     "tab_credentials": {
       "type": "panel",
-      "label": "Credentials",
+      "label": "Konfiguration",
       "items": {
         "_header": {
           "type": "header",
@@ -117,6 +117,32 @@
             "marginTop": 10
           },
           "hidden": "!data.refreshToken"
+        },
+        "_divider_polling": {
+          "type": "divider"
+        },
+        "_pollingHeader": {
+          "type": "header",
+          "text": "Abfrage-Intervall",
+          "size": 4
+        },
+        "updateInterval": {
+          "type": "number",
+          "label": "Update-Intervall (Sekunden)",
+          "min": 60,
+          "max": 3600,
+          "default": 300,
+          "sm": 12,
+          "md": 6
+        },
+        "_intervalInfo": {
+          "type": "staticText",
+          "text": "ℹ️ Empfohlen: 300s = ~288 Requests/Tag bei 10.000 Limit",
+          "style": {
+            "fontSize": 13,
+            "color": "#666",
+            "marginTop": 5
+          }
         }
       }
     },
@@ -395,35 +421,6 @@
           "sm": 12,
           "md": 6,
           "default": true
-        }
-      }
-    },
-    "tab_settings": {
-      "type": "panel",
-      "label": "Einstellungen",
-      "items": {
-        "_pollingHeader": {
-          "type": "header",
-          "text": "Abfrage-Intervall",
-          "size": 4
-        },
-        "updateInterval": {
-          "type": "number",
-          "label": "Update-Intervall (Sekunden)",
-          "min": 60,
-          "max": 3600,
-          "default": 300,
-          "sm": 12,
-          "md": 6
-        },
-        "_intervalInfo": {
-          "type": "staticText",
-          "text": "ℹ️ Empfohlen: 300s = ~288 Requests/Tag bei 10.000 Limit",
-          "style": {
-            "fontSize": 13,
-            "color": "#666",
-            "marginTop": 5
-          }
         }
       }
     }

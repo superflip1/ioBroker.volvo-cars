@@ -136,8 +136,8 @@ describe('Package Files', () => {
         it('should not contain removed unused unit settings', () => {
             expect(ioPackage.native).to.not.have.property('energyConsumptionUnit');
             expect(ioPackage.native).to.not.have.property('fuelConsumptionUnit');
-            expect(jsonConfig.items.tab_settings.items).to.not.have.property('energyConsumptionUnit');
-            expect(jsonConfig.items.tab_settings.items).to.not.have.property('fuelConsumptionUnit');
+            expect(jsonConfig.items.tab_credentials.items).to.not.have.property('energyConsumptionUnit');
+            expect(jsonConfig.items.tab_credentials.items).to.not.have.property('fuelConsumptionUnit');
         });
 
         it('required adapter files should exist and legacy leftovers should be removed', () => {
@@ -156,18 +156,17 @@ describe('Package Files', () => {
     });
 
     describe('Admin jsonConfig.json & Scope Parity', () => {
-        it('should have expected tabs and credential/callback controls', () => {
+        it('should have 2 clean tabs (Konfiguration & Scopes) with all controls', () => {
             expect(jsonConfig.type).to.equal('tabs');
-            expect(jsonConfig.items).to.have.property('tab_credentials');
-            expect(jsonConfig.items).to.have.property('tab_scopes');
-            expect(jsonConfig.items).to.have.property('tab_settings');
+            expect(Object.keys(jsonConfig.items)).to.deep.equal(['tab_credentials', 'tab_scopes']);
+            expect(jsonConfig.items.tab_credentials.label).to.equal('Konfiguration');
+            expect(jsonConfig.items).to.not.have.property('tab_settings');
 
             const creds = jsonConfig.items.tab_credentials.items;
             expect(creds).to.have.property('clientId');
             expect(creds).to.have.property('clientSecret');
             expect(creds).to.have.property('vccApiKey');
             expect(creds).to.have.property('vin');
-            expect(jsonConfig.items.tab_settings.items).to.not.have.property('vin');
             expect(creds).to.have.property('redirectUri');
             expect(creds).to.have.property('oauthPort');
             expect(creds).to.have.property('oauthBindAddress');
@@ -175,6 +174,7 @@ describe('Package Files', () => {
             expect(creds).to.have.property('_certs');
             expect(creds._certs.type).to.equal('certificates');
             expect(creds).to.have.property('manualCallbackUrl');
+            expect(creds).to.have.property('updateInterval');
         });
 
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {

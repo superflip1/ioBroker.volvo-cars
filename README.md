@@ -59,7 +59,7 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 
 ### Konfiguration im ioBroker Admin
 
-#### Tab „Credentials“
+#### Tab „Konfiguration“
 
 | Parameter | Standard | Beschreibung |
 |-----------|----------|--------------|
@@ -73,6 +73,7 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 | **HTTPS für Callback-Server verwenden** | `true` | Nutzt ioBroker-Zertifikate (`system.certificates` / Let's Encrypt Collection); deaktivieren hinter einem Reverse Proxy |
 | **OAuth-Flow starten** | `false` | Startet den Callback-Server und gibt den Login-Link in den Logs aus |
 | **Manuelle Callback-URL (Fallback)** | – | Komplette Redirect-URL (`https://...?state=...&code=...`) aus der Browser-Adresszeile einfügen, falls der automatische Callback fehlschlägt |
+| **Update-Intervall (Sekunden)** | `300` | Abfrageintervall (`60`–`3600` Sekunden, serverseitig geclampt). Bei `300` s entstehen ca. ~288 Zyklen/Tag (Volvo-Limit: 10.000 Requests/Tag). |
 
 #### Tab „Scopes (Volvo Portal)“
 
@@ -83,12 +84,6 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
   - **Location API** (`location:read`)
   - zuzüglich `openid` als Pflicht-Scope (deaktiviert/immer aktiv).
 - **Standard-Auswahl** entspricht exakt der Portal-Vorlage: alle aktiviert außer `conve:honk_flash`, `conve:unlock`, `energy_device:user_id_token:readwrite`, `energy_device:wallbox:write` und `energy_device:wallbox:control`.
-
-#### Tab „Einstellungen“
-
-| Parameter | Standard | Beschreibung |
-|-----------|----------|--------------|
-| **Update-Intervall (Sekunden)** | `300` | Abfrageintervall (`60`–`3600` Sekunden, serverseitig geclampt). Bei `300` s entstehen ca. ~288 Zyklen/Tag (Volvo-Limit: 10.000 Requests/Tag). |
 
 ---
 
@@ -103,7 +98,7 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 #### Manueller Callback-URL-Fallback (ohne offenen Port / ohne Zertifikat)
 1. Schritte 1–4 wie oben durchführen.
 2. Falls der Browser nach dem Volvo-Login beim Redirect auf `https://...` eine Verbindungs-/Zertifikatsfehlermeldung zeigt: die **komplette URL aus der Browser-Adresszeile** (`https://...?state=...&code=...`) kopieren.
-3. Die URL im Tab **„Credentials“** in das Feld **„Manuelle Callback-URL (Fallback)“** einfügen und **Speichern**.
+3. Die URL im Tab **„Konfiguration“** in das Feld **„Manuelle Callback-URL (Fallback)“** einfügen und **Speichern**.
 4. Der Adapter prüft `state` (CSRF-Schutz), tauscht den Code per gespeichertem PKCE `codeVerifier` gegen Tokens und leert das Feld automatisch wieder.
 
 | Session-Typ | Idle Timeout | Maximale Laufzeit |
@@ -154,7 +149,7 @@ volvo-cars.0
 ### Troubleshooting
 
 - **`invalid_scope` beim Login:** Die im Adapter-Tab **„Scopes (Volvo Portal)“** gesetzten Häkchen weichen von den Scopes deiner App im Volvo Developer Portal ab.
-- **Browser-Fehler beim HTTPS-Callback:** Gültiges Zertifikat unter *Systemeinstellungen → Zertifikate* und im Tab *Credentials* wählen — oder die Redirect-URL aus der Browser-Adresszeile in **„Manuelle Callback-URL (Fallback)“** einfügen.
+- **Browser-Fehler beim HTTPS-Callback:** Gültiges Zertifikat unter *Systemeinstellungen → Zertifikate* und im Tab *Konfiguration* wählen — oder die Redirect-URL aus der Browser-Adresszeile in **„Manuelle Callback-URL (Fallback)“** einfügen.
 - **`404` bei Energy API v2:** Bei reinen Verbrennern ohne Hybrid/EV-Antrieb nicht verfügbar (wird nur auf `debug` geloggt).
 - **Token abgelaufen / `400` oder `401` beim Refresh:** Neu authentifizieren und beim Volvo ID Login **„Remember me“** anhaken (sonst läuft die Session nach 60 Min Idle / 12 Std Max ab).
 - **Adapter-Icon zeigt ioBroker-Platzhalter:** Solange das GitHub-Repository privat ist, liefert `extIcon` `404`. Sobald das Repo auf *public* steht (plus `iob update` + `Strg+F5`), wird `admin/volvo.png` überall angezeigt.
@@ -183,7 +178,7 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
 * Improved performance & lifecycle: async TLS cert loading (`fs.promises.readFile`), `setStateChangedAsync` for telemetry, overlap guard (`isUpdating`), managed timer cleanup in `onUnload()`, central `CONFIG` constants
 * Fixed `discoverVehicles()` for Connected Vehicle API v2 object array (`[{ vin }]`) + VIN validation (`normalizeVin`)
 * Populated `{VIN}.info.*` once at startup (`GET vehicles/{vin}`), `{VIN}.fuel.distanceToEmpty` (`GET vehicles/{vin}/statistics`), and `{VIN}.engine.hoursToService` (`GET vehicles/{vin}/diagnostics`)
-* Moved optional `vin` input field to the **Credentials** tab
+* Merged `updateInterval` into the first tab (**Konfiguration**) and removed the redundant Settings tab
 * Cleanup: removed unused `lib/volvo-api.js`, legacy markdown drafts (`DEVELOPMENT.md`, `QUICKSTART.md`, `SETUP.md`), unused `onMessage`/`testPing` handlers, and unused consumption unit settings; added `.gitattributes` and real ESLint script
 
 #### 0.1.1 (2026-12-30)

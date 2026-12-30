@@ -215,7 +215,7 @@ class Volvo extends utils.Adapter {
                     this.log.info(`Adapter bereit. Updates alle ${intervalSec} Sekunden.`);
                     await this.setStateAsync('info.connection', true, true);
                 } else {
-                    this.log.error('Keine VIN gefunden! Bitte VIN im Tab "Credentials" eintragen.');
+                    this.log.error('Keine VIN gefunden! Bitte VIN im Tab "Konfiguration" eintragen.');
                     await this.setStateAsync('info.connection', false, true);
                 }
 
@@ -227,7 +227,7 @@ class Volvo extends utils.Adapter {
                 this.log.warn('SO AUTHENTIFIZIERST DU DICH:');
                 this.log.warn('1. Öffne das Admin-Interface');
                 this.log.warn('2. Gehe zur Adapter-Konfiguration (volvo-cars)');
-                this.log.warn('3. Tab "Credentials" öffnen');
+                this.log.warn('3. Tab "Konfiguration" öffnen');
                 this.log.warn('4. Redirect URI / Port prüfen & "OAuth-Flow starten" aktivieren');
                 this.log.warn('5. Folge dem Link zur Authentifizierung bei Volvo ("Remember me" anhaken!)');
                 this.log.warn('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -395,7 +395,7 @@ class Volvo extends utils.Adapter {
         if (!key || !cert) {
             throw new Error(
                 'HTTPS-Zertifikate konnten nicht geladen werden. Bitte wähle gültige Zertifikate unter ' +
-                '"Systemeinstellungen → Zertifikate" (und in den Adapter-Credentials) oder deaktiviere HTTPS, ' +
+                '"Systemeinstellungen → Zertifikate" (und im Tab "Konfiguration") oder deaktiviere HTTPS, ' +
                 'falls ein Reverse Proxy HTTPS davor übernimmt.'
             );
         }
@@ -874,7 +874,7 @@ class Volvo extends utils.Adapter {
                 this.vin = vins[0];
                 this.log.info(`Fahrzeug automatisch erkannt: ${this.vin}`);
                 if (vins.length > 1) {
-                    this.log.info(`${vins.length} Fahrzeuge gefunden. Falls ein anderes gewünscht ist, VIN im Tab "Credentials" eintragen.`);
+                    this.log.info(`${vins.length} Fahrzeuge gefunden. Falls ein anderes gewünscht ist, VIN im Tab "Konfiguration" eintragen.`);
                 }
 
                 await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
