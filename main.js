@@ -57,6 +57,7 @@ class Volvo extends utils.Adapter {
         this.counterResetTimeout = null;
         this.pendingTimeouts = new Set();
         this.isUpdating = false;
+        this.isUnloading = false;
         this.refreshPromise = null;
         this.lastCommandTimestamps = new Map();
         this.rateLimitedUntil = 0;
@@ -862,6 +863,9 @@ class Volvo extends utils.Adapter {
      * API Request mit automatischem Token-Refresh, HTTP-Timeout & 429-Backoff
      */
     async apiRequest(method, endpoint, data = null, options = {}) {
+        if (this.isUnloading) {
+            throw new Error('Adapter wird beendet');
+        }
         if (Date.now() < this.rateLimitedUntil) {
             this.log.debug(`Rate-Limit-Backoff aktiv - Request [${endpoint}] übersprungen`);
             throw new Error('Rate limit backoff active');
@@ -910,6 +914,9 @@ class Volvo extends utils.Adapter {
             return response.data;
         } catch (error) {
             if (error.response?.status === 401) {
+                if (this.isUnloading) {
+                    throw error;
+                }
                 if (!options._retried && this.refreshToken) {
                     this.log.warn(`HTTP 401 (Unauthorized) bei [${endpoint}] - versuche Access Token zu erneuern...`);
                     const refreshed = await this.refreshAccessToken();
@@ -919,7 +926,9 @@ class Volvo extends utils.Adapter {
                 }
                 // Verhindert 401-Spam für alle weiteren Endpoints im laufenden Zyklus
                 this.accessToken = null;
-                await this.setStateAsync('info.connection', false, true).catch(() => {});
+                if (!this.isUnloading) {
+                    await this.setStateAsync('info.connection', false, true).catch(() => {});
+                }
             }
 
             if (error.response?.status === 429) {
@@ -954,8 +963,12 @@ class Volvo extends utils.Adapter {
             this.lastResetDate = today;
         }
 
+        if (this.isUnloading) {
+            return;
+        }
         this.apiRequestCount++;
-        this.setStateChangedAsync('info.api_requests', this.apiRequestCount, true).catch(() => {});
+        // Direktes setStateAsync vermeidet unnötiges Redis-GET beim Herunterfahren
+        this.setStateAsync('info.api_requests', this.apiRequestCount, true).catch(() => {});
 
         if (this.apiRequestCount >= CONFIG.API_RATE_LIMIT_WARN && this.apiRequestCount % 100 === 0) {
             this.log.warn(`API Request Limit wird erreicht: ${this.apiRequestCount}/${CONFIG.API_RATE_LIMIT_DAILY}`);
@@ -977,8 +990,11 @@ class Volvo extends utils.Adapter {
 
         this.counterResetTimeout = this.setTimeout(() => {
             this.counterResetTimeout = null;
+            if (this.isUnloading) {
+                return;
+            }
             this.apiRequestCount = 0;
-            this.setStateChangedAsync('info.api_requests', 0, true).catch(() => {});
+            this.setStateAsync('info.api_requests', 0, true).catch(() => {});
             this.log.info('API Request Counter wurde zurückgesetzt');
             this.scheduleCounterReset();
         }, timeUntilMidnight);
@@ -1152,7 +1168,7 @@ class Volvo extends utils.Adapter {
      * Aktualisiert alle Fahrzeugdaten
      */
     async updateVehicleData() {
-        if (!this.vin) return;
+        if (!this.vin || this.isUnloading) return;
         if (!this.accessToken && !this.refreshToken) {
             this.log.debug('Fahrzeug-Update übersprungen: Keine gültigen Tokens vorhanden');
             return;
@@ -1178,7 +1194,13 @@ class Volvo extends utils.Adapter {
                 () => this.updateTyres()
             ];
             for (const task of tasks) {
+                if (this.isUnloading) {
+                    break;
+                }
                 await task();
+                if (this.isUnloading) {
+                    break;
+                }
                 if (!this.accessToken) {
                     this.log.warn('Fahrzeug-Update abgebrochen: Authentifizierung ungültig (bitte Credentials prüfen / OAuth neu starten).');
                     break;
@@ -1637,7 +1659,8 @@ class Volvo extends utils.Adapter {
     /**
      * Adapter wird beendet (PP-09: alle Timer sauber aufräumen)
      */
-    onUnload(callback) {
+    async onUnload(callback) {
+        this.isUnloading = true;
         try {
             if (this.updateInterval) {
                 this.clearInterval(this.updateInterval);
@@ -1656,9 +1679,10 @@ class Volvo extends utils.Adapter {
                 this.oauthServer = null;
             }
             this.currentAuthUrl = null;
-            this.setStateAsync('info.connection', false, true).catch(() => {});
-            callback();
+            await this.setStateAsync('info.connection', false, true).catch(() => {});
         } catch {
+            // Fehler beim Beenden ignorieren
+        } finally {
             callback();
         }
     }

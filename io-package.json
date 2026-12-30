@@ -1,21 +1,21 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.8",
+    "version": "0.3.0",
     "tier": 3,
     "news": {
-      "0.2.8": {
-        "en": "OAuth login button now opens the Volvo ID login page directly in a new browser tab (openUrl) while keeping the copy-to-clipboard URL field and log output as fallback",
-        "de": "OAuth-Login-Button öffnet die Volvo-ID-Loginseite jetzt direkt in einem neuen Browser-Tab (openUrl); Kopier-Feld und Log-Ausgabe bleiben als Fallback erhalten",
-        "ru": "Кнопка входа OAuth теперь сразу открывает страницу входа Volvo ID в новой вкладке браузера (openUrl), сохраняя поле копирования и вывод в лог как резервный вариант",
-        "pt": "O botão de login OAuth agora abre a página de login Volvo ID diretamente em uma nova aba do navegador (openUrl), mantendo o campo de copiar e o log como alternativa",
-        "nl": "De OAuth-inlogknop opent de Volvo ID-inlogpagina nu direct in een nieuw browsertabblad (openUrl), met het kopieerveld en de loguitvoer als fallback",
-        "fr": "Le bouton de connexion OAuth ouvre désormais la page Volvo ID directement dans un nouvel onglet du navigateur (openUrl), en conservant le champ de copie et le journal comme solution de secours",
-        "it": "Il pulsante di accesso OAuth ora apre la pagina Volvo ID direttamente in una nuova scheda del browser (openUrl), mantenendo il campo di copia e il log come alternativa",
-        "es": "El botón de inicio de sesión OAuth ahora abre la página de Volvo ID directamente en una nueva pestaña del navegador (openUrl), manteniendo el campo de copiar y el registro como alternativa",
-        "pl": "Przycisk logowania OAuth otwiera teraz stronę logowania Volvo ID bezpośrednio w nowej karcie przeglądarki (openUrl), zachowując pole kopiowania i log jako zapasowe rozwiązanie",
-        "uk": "Кнопка входу OAuth тепер одразу відкриває сторінку входу Volvo ID у новій вкладці браузера (openUrl), зберігаючи поле копіювання та запис у журналі як резервний варіант",
-        "zh-cn": "OAuth 登录按钮现已支持在新浏览器标签页中直接打开 Volvo ID 登录页（openUrl），并保留下方的复制字段和日志输出作为备用方案"
+      "0.3.0": {
+        "en": "OAuth login button now opens Volvo ID login directly in a new browser tab (openUrl) with copy-to-clipboard URL and logs as fallback, and fixed 'redis get ... info.api_requests, Connection is closed' warnings on shutdown/restart",
+        "de": "OAuth-Login-Button öffnet den Volvo-ID-Login jetzt direkt in einem neuen Browser-Tab (openUrl) mit Kopier-Feld und Log als Fallback; Warnung 'redis get ... info.api_requests, Connection is closed' beim Beenden/Neustart behoben",
+        "ru": "Кнопка входа OAuth теперь открывает страницу входа Volvo ID прямо в новой вкладке (openUrl) с резервным полем копирования и логом; исправлено предупреждение 'redis get ... info.api_requests, Connection is closed' при остановке/перезапуске",
+        "pt": "O botão de login OAuth agora abre o login Volvo ID diretamente em uma nova aba (openUrl) com campo de copiar e log como alternativa; corrigido o aviso 'redis get ... info.api_requests, Connection is closed' ao desligar/reiniciar",
+        "nl": "De OAuth-inlogknop opent Volvo ID login nu direct in een nieuw browsertabblad (openUrl) met kopieerveld en log als fallback; waarschuwing 'redis get ... info.api_requests, Connection is closed' bij afsluiten/herstarten opgelost",
+        "fr": "Le bouton de connexion OAuth ouvre désormais Volvo ID directement dans un nouvel onglet (openUrl) avec champ de copie et journal en secours ; avertissement 'redis get ... info.api_requests, Connection is closed' à l'arrêt/redémarrage corrigé",
+        "it": "Il pulsante di accesso OAuth ora apre Volvo ID direttamente in una nuova scheda (openUrl) con campo di copia e log come alternativa; corretto l'avviso 'redis get ... info.api_requests, Connection is closed' in arresto/riavvio",
+        "es": "El botón de inicio de sesión OAuth ahora abre Volvo ID directamente en una nueva pestaña (openUrl) con campo de copiar y registro como alternativa; corregida la advertencia 'redis get ... info.api_requests, Connection is closed' al detener/reiniciar",
+        "pl": "Przycisk logowania OAuth otwiera teraz Volvo ID bezpośrednio w nowej karcie (openUrl) z polem kopiowania i logiem jako fallback; naprawiono ostrzeżenie 'redis get ... info.api_requests, Connection is closed' przy zamykaniu/restarcie",
+        "uk": "Кнопка входу OAuth тепер відкриває Volvo ID прямо в новій вкладці (openUrl) із резервним полем копіювання та журналом; виправлено попередження 'redis get ... info.api_requests, Connection is closed' під час зупинки/перезапуску",
+        "zh-cn": "OAuth 登录按钮现已支持在新标签页直接打开 Volvo ID 登录（openUrl），并保留复制字段和日志作为备用；修复了关闭/重启时的 'redis get ... info.api_requests, Connection is closed' 警告"
       },
       "0.2.7": {
         "en": "Displayed the Volvo OAuth2 login URL directly in the Admin UI with a copy-to-clipboard button (1-click button via sendTo and automatic display after saving with startOAuth)",

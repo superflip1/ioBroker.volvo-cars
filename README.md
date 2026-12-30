@@ -164,9 +164,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### 0.2.8 (2026-12-30)
+### 0.3.0 (2026-12-30)
 * Opened the Volvo ID OAuth2 login page directly in a new browser tab when clicking **Start OAuth login (open in new tab)** (`openUrl: true`, `window: "_blank"`)
 * Kept the read-only copy-to-clipboard **OAuth Login URL** field and log output as fallback (e.g. if a browser popup blocker intervenes)
+* Fixed `redis get ... info.api_requests, error - Connection is closed.` warning during adapter shutdown/restart via `isUnloading` guards, direct `setStateAsync`, and awaited `onUnload` cleanup
 
 ### 0.2.7 (2026-12-30)
 * Displayed the generated Volvo OAuth2 login URL directly in the Admin UI with a built-in copy-to-clipboard button (in addition to logs)

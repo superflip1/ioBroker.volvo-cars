@@ -262,6 +262,8 @@ describe('Package Files', () => {
         it('should encrypt encryptedNative tokens before persisting via extendForeignObjectAsync', () => {
             expect(mainJs).to.include('this.encrypt(this.accessToken)');
             expect(mainJs).to.include('this.encrypt(this.refreshToken)');
+            expect(mainJs).to.include('this.isUnloading = true;');
+            expect(mainJs).to.include('async onUnload(callback)');
         });
 
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {
