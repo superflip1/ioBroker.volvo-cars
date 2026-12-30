@@ -1,9 +1,13 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "tier": 3,
     "news": {
+      "0.2.0": {
+        "en": "Security, performance, and architecture hardening (strict command validation + cooldown, HTTP timeouts, single-flight token refresh, 429 backoff, async cert loading, smart state writes, timer cleanup, HTML/log redaction), fixed VIN auto-discovery, and moved VIN to Credentials tab",
+        "de": "Security-, Performance- und Architektur-Härtung (strikte Befehlsprüfung + Cooldown, HTTP-Timeouts, Single-Flight-Token-Refresh, 429-Backoff, asynchrones Zertifikat-Laden, setStateChangedAsync, Timer-Cleanup, HTML-/Log-Redaktion), VIN-Auto-Erkennung repariert und VIN in Tab Credentials verschoben"
+      },
       "0.1.1": {
         "en": "Added HTTPS callback support via ioBroker certificates, manual callback URL fallback, and migrated battery updates to Volvo Energy API v2",
         "de": "HTTPS-Callback über ioBroker-Zertifikate, manuellen Callback-URL-Fallback und Migration der Batterie-Updates auf Volvo Energy API v2 ergänzt"

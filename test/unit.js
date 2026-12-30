@@ -46,9 +46,9 @@ describe('VolvoAPI Unit Tests', () => {
             expect(api.redirectUri).to.equal(mockConfig.redirectUri);
         });
 
-        it('should fall back to default localhost redirectUri when omitted', () => {
+        it('should fall back to default localhost https redirectUri when omitted', () => {
             const defaultApi = new VolvoAPI({ clientId: 'cid' }, mockLogger);
-            expect(defaultApi.redirectUri).to.equal('http://localhost:3000/callback');
+            expect(defaultApi.redirectUri).to.equal('https://localhost:3000/callback');
         });
     });
 
@@ -101,25 +101,54 @@ describe('VolvoAPI Unit Tests', () => {
 });
 
 describe('OAuthServer Unit Tests', () => {
-    it('should accept valid code and matching state on a custom callback path and escape HTML', async () => {
+    it('should accept valid code and matching state on a custom callback path without echoing code in HTML', async () => {
         const server = new OAuthServer(0, '/custom/cb', '127.0.0.1');
         await server.start();
         const port = server.server.address().port;
         server.port = port;
 
         const codePromise = server.waitForCode(5000, 'expected-state-123');
-        const payload = 'abc<script>alert(1)</script>';
+        const payload = 'secret-auth-code-xyz';
         const res = await httpGet(
             `http://127.0.0.1:${port}/custom/cb?code=${encodeURIComponent(payload)}&state=expected-state-123`
         );
 
         expect(res.statusCode).to.equal(200);
-        expect(res.body).to.include('&lt;script&gt;alert(1)&lt;/script&gt;');
-        expect(res.body).to.not.include('<script>alert(1)</script>');
+        expect(res.body).to.include('Code empfangen');
+        expect(res.body).to.not.include(payload);
 
         const receivedCode = await codePromise;
         expect(receivedCode).to.equal(payload);
         expect(server.isServerRunning()).to.equal(false);
+    });
+
+    it('should escape HTML in error responses', async () => {
+        const server = new OAuthServer(0, '/err', '127.0.0.1');
+        await server.start();
+        const port = server.server.address().port;
+        server.port = port;
+
+        const codePromise = server.waitForCode(5000, 'state-1').then(
+            () => null,
+            (err) => err
+        );
+        const xss = '<script>alert(1)</script>';
+        const res = await httpGet(
+            `http://127.0.0.1:${port}/err?error=access_denied&error_description=${encodeURIComponent(xss)}`
+        );
+
+        expect(res.statusCode).to.equal(200);
+        expect(res.body).to.include('&lt;script&gt;alert(1)&lt;/script&gt;');
+        expect(res.body).to.not.include(xss);
+
+        const caughtError = await codePromise;
+        expect(caughtError).to.be.an('error');
+        expect(caughtError.message).to.include('OAuth Error: access_denied');
+        expect(server.isServerRunning()).to.equal(false);
+    });
+
+    it('should expose escapeHtml helper', () => {
+        expect(OAuthServer.escapeHtml('<a href="x">\'&</a>')).to.equal('&lt;a href=&quot;x&quot;&gt;&#39;&amp;&lt;/a&gt;');
     });
 
     it('should reject requests with mismatched state parameter', async () => {

@@ -34,6 +34,12 @@
           "label": "VCC API Key",
           "sm": 12
         },
+        "vin": {
+          "type": "text",
+          "label": "VIN (optional – wird automatisch erkannt)",
+          "sm": 12,
+          "help": "17-stellige Fahrzeug-Identifizierungsnummer (z.B. YV1...). Wenn leer, wird das erste verknüpfte Fahrzeug automatisch über die Volvo API ermittelt."
+        },
         "_divider1": {
           "type": "divider"
         },
@@ -396,15 +402,10 @@
       "type": "panel",
       "label": "Einstellungen",
       "items": {
-        "_vehicleHeader": {
+        "_pollingHeader": {
           "type": "header",
-          "text": "Fahrzeugeinstellungen",
+          "text": "Abfrage & Einheiten",
           "size": 4
-        },
-        "vin": {
-          "type": "text",
-          "label": "VIN (!wird noch nicht automatisch erkannt!)",
-          "sm": 12
         },
         "updateInterval": {
           "type": "number",

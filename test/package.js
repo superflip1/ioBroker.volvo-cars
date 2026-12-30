@@ -153,6 +153,8 @@ describe('Package Files', () => {
             expect(creds).to.have.property('clientId');
             expect(creds).to.have.property('clientSecret');
             expect(creds).to.have.property('vccApiKey');
+            expect(creds).to.have.property('vin');
+            expect(jsonConfig.items.tab_settings.items).to.not.have.property('vin');
             expect(creds).to.have.property('redirectUri');
             expect(creds).to.have.property('oauthPort');
             expect(creds).to.have.property('oauthBindAddress');
