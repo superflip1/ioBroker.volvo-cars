@@ -99,13 +99,11 @@ describe('Package Files', () => {
             expect(ioPackage.native).to.have.property('certChained', '');
             expect(ioPackage.native).to.have.property('leCollection', '');
             expect(ioPackage.native).to.have.property('manualCallbackUrl', '');
-            expect(ioPackage.native).to.have.property('pendingCodeVerifier', '');
-            expect(ioPackage.native).to.have.property('pendingOAuthState', '');
-            expect(ioPackage.protectedNative).to.include.members([
-                'manualCallbackUrl',
-                'pendingCodeVerifier',
-                'pendingOAuthState'
-            ]);
+            expect(ioPackage.native).to.not.have.property('pendingCodeVerifier');
+            expect(ioPackage.native).to.not.have.property('pendingOAuthState');
+            expect(ioPackage.protectedNative).to.include('manualCallbackUrl');
+            expect(ioPackage.protectedNative).to.not.include('pendingCodeVerifier');
+            expect(ioPackage.protectedNative).to.not.include('pendingOAuthState');
         });
 
         it('should have exact 32 Volvo Portal scopes with expected defaults and no legacy scopes', () => {

@@ -173,6 +173,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
 
 ### Changelog
 
+#### 0.2.1 (2026-12-30)
+* Fixed infinite adapter restart loop when starting OAuth by storing temporary PKCE verifier & `state` in the instance data directory (`pending-oauth.json`, mode `0600`, 15 min TTL) instead of mutating `system.adapter.*.native`
+* Combined token persistence and OAuth flag reset (`startOAuth: false`, `manualCallbackUrl: ''`) into a single atomic `extendForeignObjectAsync` call
+
 #### 0.2.0 (2026-12-30)
 * Hardened security: strict `state.val === true` check + 5s cooldown + `finally` reset on vehicle commands, removed token/GPS/code logging & HTML echo, escaped HTML in OAuth Admin message, added 15s HTTP timeouts, single-flight token refresh lock, and HTTP 429 backoff
 * Improved performance & lifecycle: async TLS cert loading (`fs.promises.readFile`), `setStateChangedAsync` for telemetry, overlap guard (`isUpdating`), managed timer cleanup in `onUnload()`, central `CONFIG` constants

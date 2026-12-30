@@ -10,6 +10,7 @@ const utils = require('@iobroker/adapter-core');
 const axios = require('axios');
 const crypto = require('crypto');
 const fs = require('fs');
+const path = require('path');
 const OAuthServer = require('./lib/oauth-server');
 
 // Volvo Keycloak OAuth2 & API Endpoints
@@ -23,6 +24,7 @@ const LOCATION_BASE_URL = 'https://api.volvocars.com/location';
 const CONFIG = {
     HTTP_TIMEOUT_MS: 15000,
     OAUTH_TIMEOUT_MS: 300000,
+    PENDING_OAUTH_TTL_MS: 900000,
     TOKEN_REFRESH_BUFFER_MS: 60000,
     DEFAULT_UPDATE_INTERVAL_SEC: 300,
     MIN_UPDATE_INTERVAL_SEC: 60,
@@ -125,11 +127,12 @@ class Volvo extends utils.Adapter {
 
             if (manualCallbackUrl) {
                 this.log.info('Manuelle Callback-URL erkannt - verarbeite Authorization Code...');
-                this.codeVerifier = this.config.pendingCodeVerifier || null;
-                this.oauthState = this.config.pendingOAuthState || null;
+                const pending = await this.loadPendingOAuth();
+                this.codeVerifier = pending?.codeVerifier || null;
+                this.oauthState = pending?.oauthState || null;
 
                 if (!this.codeVerifier) {
-                    this.log.error('Kein aktiver OAuth-Flow (PKCE Code Verifier fehlt). Bitte zuerst "OAuth-Flow starten" aktivieren, dann Callback-URL einfügen.');
+                    this.log.error('Kein aktiver OAuth-Flow (PKCE Code Verifier fehlt oder abgelaufen >15 Min). Bitte zuerst "OAuth-Flow starten" aktivieren, dann Callback-URL einfügen.');
                     await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
                         native: { manualCallbackUrl: '' }
                     });
@@ -140,7 +143,6 @@ class Volvo extends utils.Adapter {
                 try {
                     const parsed = OAuthServer.parseCallbackInput(manualCallbackUrl, this.oauthState);
                     await this.exchangeAuthorizationCode(parsed.code);
-                    await this.clearPendingOAuth();
                     manualAuthCompleted = true;
                     this.log.info('✅ Manuelle OAuth-Authentifizierung erfolgreich abgeschlossen!');
                 } catch (error) {
@@ -408,29 +410,54 @@ class Volvo extends utils.Adapter {
     }
 
     /**
-     * Speichert PKCE codeVerifier & CSRF state persistent für den manuellen Callback-URL-Fallback
+     * Liefert den Pfad zur temporären PKCE/State-Datei im Instanz-Datenverzeichnis
+     * (vermeidet system.adapter.*-Mutationen und dadurch verursachte Restart-Loops)
      */
-    async persistPendingOAuth() {
-        await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-            native: {
-                pendingCodeVerifier: this.codeVerifier || '',
-                pendingOAuthState: this.oauthState || ''
-            }
-        });
+    getPendingOAuthFilePath() {
+        return path.join(utils.getAbsoluteInstanceDataDir(this), 'pending-oauth.json');
     }
 
     /**
-     * Löscht temporäre OAuth-Zustandsdaten nach erfolgreichem Token-Austausch
+     * Speichert PKCE codeVerifier & CSRF state asynchron in Datei (chmod 600, kein Adapter-Restart!)
      */
-    async clearPendingOAuth() {
-        await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-            native: {
-                pendingCodeVerifier: '',
-                pendingOAuthState: '',
-                manualCallbackUrl: '',
-                startOAuth: false
-            }
+    async persistPendingOAuth() {
+        const filePath = this.getPendingOAuthFilePath();
+        const dir = path.dirname(filePath);
+        await fs.promises.mkdir(dir, { recursive: true, mode: 0o700 });
+        const payload = JSON.stringify({
+            codeVerifier: this.codeVerifier || '',
+            oauthState: this.oauthState || '',
+            createdAt: Date.now()
         });
+        await fs.promises.writeFile(filePath, payload, { encoding: 'utf8', mode: 0o600 });
+    }
+
+    /**
+     * Lädt temporären PKCE codeVerifier & CSRF state (inkl. TTL-Prüfung)
+     */
+    async loadPendingOAuth() {
+        const filePath = this.getPendingOAuthFilePath();
+        try {
+            const raw = await fs.promises.readFile(filePath, 'utf8');
+            const data = JSON.parse(raw);
+            if (!data || typeof data.createdAt !== 'number' || Date.now() - data.createdAt > CONFIG.PENDING_OAUTH_TTL_MS) {
+                await this.clearPendingOAuthFile();
+                return null;
+            }
+            return {
+                codeVerifier: data.codeVerifier || null,
+                oauthState: data.oauthState || null
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Entfernt die temporäre PKCE/State-Datei
+     */
+    async clearPendingOAuthFile() {
+        await fs.promises.unlink(this.getPendingOAuthFilePath()).catch(() => {});
     }
 
     /**
@@ -581,11 +608,8 @@ class Volvo extends utils.Adapter {
 
             this.log.info('Authorization Code empfangen! Tausche gegen Tokens...');
 
-            // Code gegen Tokens tauschen
+            // Code gegen Tokens tauschen (speichert Tokens & setzt OAuth-Flags atomar zurück)
             await this.exchangeAuthorizationCode(code);
-
-            // OAuth-Flow Flag & temporäre PKCE/State-Daten zurücksetzen
-            await this.clearPendingOAuth();
 
             this.log.info('✅ OAuth-Flow erfolgreich abgeschlossen!');
 
@@ -626,9 +650,9 @@ class Volvo extends utils.Adapter {
             this.log.debug(`Refresh Token erhalten: ${this.refreshToken ? 'JA' : 'NEIN'}`);
             this.log.debug(`Token Expiry: ${this.tokenExpiry.toISOString()}`);
 
-            // Tokens persistent speichern & temporäre PKCE/State-Daten zurücksetzen
-            await this.saveTokensToConfig();
-            await this.clearPendingOAuth();
+            // Temporäre PKCE/State-Datei löschen und Tokens + OAuth-Flags atomar speichern
+            await this.clearPendingOAuthFile();
+            await this.saveTokensToConfig({ resetOAuthFlags: true });
 
             // PKCE & State Daten löschen nach erfolgreicher Verwendung
             this.codeVerifier = null;
@@ -647,20 +671,28 @@ class Volvo extends utils.Adapter {
     }
 
     /**
-     * Speichert Tokens persistent in der Konfiguration
+     * Speichert Tokens persistent in der Konfiguration (optional inkl. OAuth-Flag-Reset in einem Aufruf)
+     * @param {{ resetOAuthFlags?: boolean }} [options]
      */
-    async saveTokensToConfig() {
+    async saveTokensToConfig(options = {}) {
         try {
             this.log.info('Speichere Tokens in Konfiguration...');
-            
+
+            const nativeUpdate = {
+                accessToken: this.accessToken,
+                refreshToken: this.refreshToken,
+                tokenExpiry: this.tokenExpiry.toISOString()
+            };
+
+            if (options.resetOAuthFlags) {
+                nativeUpdate.startOAuth = false;
+                nativeUpdate.manualCallbackUrl = '';
+            }
+
             await this.extendForeignObjectAsync(`system.adapter.${this.namespace}`, {
-                native: {
-                    accessToken: this.accessToken,
-                    refreshToken: this.refreshToken,
-                    tokenExpiry: this.tokenExpiry.toISOString()
-                }
+                native: nativeUpdate
             });
-            
+
             this.log.info('Tokens erfolgreich gespeichert');
             this.log.debug(`Refresh Token gespeichert: ${this.refreshToken ? 'JA' : 'NEIN'}`);
         } catch (error) {

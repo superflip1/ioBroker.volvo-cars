@@ -1,9 +1,13 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "tier": 3,
     "news": {
+      "0.2.1": {
+        "en": "Fixed infinite adapter restart loop when starting OAuth by storing temporary PKCE/state in instance data dir (mode 0600) instead of mutating system.adapter native config",
+        "de": "Endlose Adapter-Neustartschleife beim OAuth-Start behoben: temporäre PKCE-/State-Daten werden im Instanz-Datenverzeichnis (0600) statt in system.adapter.native gespeichert"
+      },
       "0.2.0": {
         "en": "Security, performance, and architecture hardening, fixed VIN auto-discovery, moved VIN to Credentials tab, populated info/fuel range/service hours via Connected Vehicle API v2, enabled ESLint, and removed legacy files & unused settings",
         "de": "Security-, Performance- und Architektur-Härtung, VIN-Auto-Erkennung repariert, VIN in Tab Credentials verschoben, info/Tank-Reichweite/Service-Stunden über Connected Vehicle API v2 befüllt, ESLint aktiviert und Altlasten entfernt"
@@ -82,8 +86,6 @@
     "certChained": "",
     "leCollection": "",
     "manualCallbackUrl": "",
-    "pendingCodeVerifier": "",
-    "pendingOAuthState": "",
     "startOAuth": false,
     "vin": "",
     "updateInterval": 300,
@@ -128,9 +130,7 @@
     "vccApiKey",
     "accessToken",
     "refreshToken",
-    "manualCallbackUrl",
-    "pendingCodeVerifier",
-    "pendingOAuthState"
+    "manualCallbackUrl"
   ],
   "objects": [],
   "instanceObjects": [
