@@ -5,17 +5,17 @@
     "tier": 3,
     "news": {
       "0.2.4": {
-        "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, reduced macOS CI matrix to prevent runner queue timeouts, and marked technical API scope labels with noTranslation",
-        "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert, macOS-CI-Matrix gegen Runner-Timeouts reduziert und technische API-Scope-Labels mit noTranslation markiert",
-        "ru": "Добавлены интеграционные тесты адаптера для CI, рабочий процесс deploy обновлён до Node.js 24 для npm Trusted Publishing, сокращена матрица macOS CI и технические метки API scope помечены noTranslation",
-        "pt": "Adicionados testes de integração do adaptador para CI, workflow de deploy atualizado para Node.js 24 para npm Trusted Publishing, matriz macOS CI reduzida e rótulos técnicos de escopo da API marcados com noTranslation",
-        "nl": "Adapter-integratietests voor CI toegevoegd, deploy-workflow bijgewerkt naar Node.js 24 voor npm Trusted Publishing, macOS-CI-matrix verkleind en technische API-scope-labels gemarkeerd met noTranslation",
-        "fr": "Ajout des tests d'intégration de l'adaptateur pour CI, mise à jour du workflow de déploiement vers Node.js 24 pour npm Trusted Publishing, réduction de la matrice macOS CI et marquage des labels de scopes API avec noTranslation",
-        "it": "Aggiunti test di integrazione dell'adapter per CI, aggiornato il workflow di deploy a Node.js 24 per npm Trusted Publishing, ridotta la matrice macOS CI e contrassegnate le etichette tecniche degli scope API con noTranslation",
-        "es": "Añadidas pruebas de integración del adaptador para CI, flujo de deploy actualizado a Node.js 24 para npm Trusted Publishing, matriz macOS CI reducida y etiquetas técnicas de scopes de API marcadas con noTranslation",
-        "pl": "Dodano testy integracyjne adaptera dla CI, zaktualizowano workflow deploy do Node.js 24 dla npm Trusted Publishing, zmniejszono macierz macOS CI oraz oznaczono techniczne etykiety API scope jako noTranslation",
-        "uk": "Додано інтеграційні тести адаптера для CI, оновлено workflow deploy до Node.js 24 для npm Trusted Publishing, зменшено матрицю macOS CI та позначено технічні мітки API scope атрибутом noTranslation",
-        "zh-cn": "为 CI 添加适配器集成测试，将部署工作流升级至 Node.js 24 以支持 npm Trusted Publishing，精简 macOS CI 矩阵以避免排队超时，并为技术性 API scope 标签标记 noTranslation"
+        "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, removed macos-latest from CI matrix to avoid runner queue outages, and marked technical API scope labels with noTranslation",
+        "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert, macos-latest gegen Runner-Queue-Ausfälle aus der CI-Matrix entfernt und technische API-Scope-Labels mit noTranslation markiert",
+        "ru": "Добавлены интеграционные тесты адаптера для CI, рабочий процесс deploy обновлён до Node.js 24 для npm Trusted Publishing, удалён macos-latest из матрицы CI и технические метки API scope помечены noTranslation",
+        "pt": "Adicionados testes de integração do adaptador para CI, workflow de deploy atualizado para Node.js 24 para npm Trusted Publishing, removido macos-latest da matriz de CI e rótulos técnicos de escopo da API marcados com noTranslation",
+        "nl": "Adapter-integratietests voor CI toegevoegd, deploy-workflow bijgewerkt naar Node.js 24 voor npm Trusted Publishing, macos-latest uit de CI-matrix verwijderd en technische API-scope-labels gemarkeerd met noTranslation",
+        "fr": "Ajout des tests d'intégration de l'adaptateur pour CI, mise à jour du workflow de déploiement vers Node.js 24 pour npm Trusted Publishing, retrait de macos-latest de la matrice CI et marquage des labels de scopes API avec noTranslation",
+        "it": "Aggiunti test di integrazione dell'adapter per CI, aggiornato il workflow di deploy a Node.js 24 per npm Trusted Publishing, rimosso macos-latest dalla matrice CI e contrassegnate le etichette tecniche degli scope API con noTranslation",
+        "es": "Añadidas pruebas de integración del adaptador para CI, flujo de deploy actualizado a Node.js 24 para npm Trusted Publishing, eliminado macos-latest de la matriz de CI y etiquetas técnicas de scopes de API marcadas con noTranslation",
+        "pl": "Dodano testy integracyjne adaptera dla CI, zaktualizowano workflow deploy do Node.js 24 dla npm Trusted Publishing, usunięto macos-latest z macierzy CI oraz oznaczono techniczne etykiety API scope jako noTranslation",
+        "uk": "Додано інтеграційні тести адаптера для CI, оновлено workflow deploy до Node.js 24 для npm Trusted Publishing, прибрано macos-latest із матриці CI та позначено технічні мітки API scope атрибутом noTranslation",
+        "zh-cn": "为 CI 添加适配器集成测试，将部署工作流升级至 Node.js 24 以支持 npm Trusted Publishing，从 CI 矩阵移除 macos-latest 以避免排队中断，并为技术性 API scope 标签标记 noTranslation"
       },
       "0.2.2": {
         "en": "Prepared for official ioBroker publication: encryptedNative, button read:false, 11-language i18n, English README with German docs, GitHub Actions CI/CD, and non-localhost HTTPS callback example",
