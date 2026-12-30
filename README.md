@@ -155,6 +155,11 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.3 (2026-12-30)
+* Added `test/integration.js` and `test:integration` script for `@iobroker/testing` CI runs
+* Updated GitHub Actions `deploy` job to Node.js 24 for npm Trusted Publishing (`[E3022]`)
+* Marked technical Volvo API scope labels with `noTranslation: true` in `admin/jsonConfig.json` (`[E5606]`)
+
 ### 0.2.2 (2026-12-30)
 * Prepared for official ioBroker publication (`encryptedNative`, `read: false` for command buttons, 11-language i18n, English `README.md` + German `docs/de/README.md`, GitHub Actions `test-and-release.yml`, and release script config)
 * Replaced `localhost` callback example with `https://your-iobroker.example.com:3456/callback` (port `3456`)

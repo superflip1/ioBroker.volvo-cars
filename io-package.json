@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "tier": 3,
     "news": {
+      "0.2.3": {
+        "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, and marked technical API scope labels with noTranslation",
+        "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert und technische API-Scope-Labels mit noTranslation markiert",
+        "ru": "Добавлены интеграционные тесты адаптера для CI, рабочий процесс deploy обновлён до Node.js 24 для npm Trusted Publishing, технические метки API scope помечены noTranslation",
+        "pt": "Adicionados testes de integração do adaptador para CI, workflow de deploy atualizado para Node.js 24 para npm Trusted Publishing e rótulos técnicos de escopo da API marcados com noTranslation",
+        "nl": "Adapter-integratietests voor CI toegevoegd, deploy-workflow bijgewerkt naar Node.js 24 voor npm Trusted Publishing en technische API-scope-labels gemarkeerd met noTranslation",
+        "fr": "Ajout des tests d'intégration de l'adaptateur pour CI, mise à jour du workflow de déploiement vers Node.js 24 pour npm Trusted Publishing et marquage des labels de scopes API avec noTranslation",
+        "it": "Aggiunti test di integrazione dell'adapter per CI, aggiornato il workflow di deploy a Node.js 24 per npm Trusted Publishing e contrassegnate le etichette tecniche degli scope API con noTranslation",
+        "es": "Añadidas pruebas de integración del adaptador para CI, flujo de deploy actualizado a Node.js 24 para npm Trusted Publishing y etiquetas técnicas de scopes de API marcadas con noTranslation",
+        "pl": "Dodano testy integracyjne adaptera dla CI, zaktualizowano workflow deploy do Node.js 24 dla npm Trusted Publishing oraz oznaczono techniczne etykiety API scope jako noTranslation",
+        "uk": "Додано інтеграційні тести адаптера для CI, оновлено workflow deploy до Node.js 24 для npm Trusted Publishing та позначено технічні мітки API scope атрибутом noTranslation",
+        "zh-cn": "为 CI 添加适配器集成测试，将部署工作流升级至 Node.js 24 以支持 npm Trusted Publishing，并为技术性 API scope 标签标记 noTranslation"
+      },
       "0.2.2": {
         "en": "Prepared for official ioBroker publication: encryptedNative, button read:false, 11-language i18n, English README with German docs, GitHub Actions CI/CD, and non-localhost HTTPS callback example",
         "de": "Für die offizielle ioBroker-Veröffentlichung vorbereitet: encryptedNative, read:false bei Buttons, 11-Sprachen-i18n, englische README mit deutscher Doku, GitHub Actions CI/CD und Nicht-localhost-HTTPS-Beispiel",
