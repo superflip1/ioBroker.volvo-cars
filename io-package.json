@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "tier": 3,
     "news": {
+      "0.2.5": {
+        "en": "Fixed encryptedNative token persistence by encrypting accessToken/refreshToken via this.encrypt() before saving, added HTTP 401 token-refresh retry, and stopped 401 error spam during failed polling cycles",
+        "de": "Speicherung von encryptedNative-Tokens korrigiert (Verschlüsselung von accessToken/refreshToken über this.encrypt()), automatischen Token-Refresh bei HTTP 401 ergänzt und 401-Logspam bei ungültiger Authentifizierung verhindert",
+        "ru": "Исправлено сохранение токенов encryptedNative (шифрование accessToken/refreshToken через this.encrypt()), добавлен повторный запрос обновления токена при HTTP 401 и устранён спам ошибок 401 при опросе",
+        "pt": "Corrigida a persistência de tokens encryptedNative criptografando accessToken/refreshToken via this.encrypt() antes de salvar, adicionado retry de renovação de token em HTTP 401 e evitado spam de erros 401",
+        "nl": "Opslag van encryptedNative-tokens gerepareerd door accessToken/refreshToken eerst met this.encrypt() te versleutelen, automatische token-refresh bij HTTP 401 toegevoegd en 401-logspam gestopt",
+        "fr": "Correction de la persistance des tokens encryptedNative via chiffrement de accessToken/refreshToken avec this.encrypt(), ajout du rafraîchissement automatique sur HTTP 401 et arrêt du spam d'erreurs 401",
+        "it": "Corretta la persistenza dei token encryptedNative cifrando accessToken/refreshToken tramite this.encrypt(), aggiunto il retry di refresh token su HTTP 401 e bloccato lo spam di errori 401",
+        "es": "Corregida la persistencia de tokens encryptedNative cifrando accessToken/refreshToken con this.encrypt(), añadido reintento de renovación de token ante HTTP 401 y detenido el spam de errores 401",
+        "pl": "Naprawiono zapisywanie tokenów encryptedNative przez szyfrowanie accessToken/refreshToken za pomocą this.encrypt(), dodano ponowienie odświeżania tokenu przy HTTP 401 oraz zatrzymano spam błędów 401",
+        "uk": "Виправлено збереження токенів encryptedNative (шифрування accessToken/refreshToken через this.encrypt()), додано повторне оновлення токена при HTTP 401 та зупинено спам помилок 401 під час опитування",
+        "zh-cn": "修复了 encryptedNative 令牌持久化（保存前通过 this.encrypt() 加密 accessToken/refreshToken），增加 HTTP 401 自动刷新重试并阻止失败轮询时的 401 日志刷屏"
+      },
       "0.2.4": {
         "en": "Added adapter integration tests for CI, upgraded deploy workflow to Node.js 24 for npm Trusted Publishing, removed macos-latest from CI matrix to avoid runner queue outages, and marked technical API scope labels with noTranslation",
         "de": "Adapter-Integrationstests für CI ergänzt, Deploy-Workflow für npm Trusted Publishing auf Node.js 24 aktualisiert, macos-latest gegen Runner-Queue-Ausfälle aus der CI-Matrix entfernt und technische API-Scope-Labels mit noTranslation markiert",

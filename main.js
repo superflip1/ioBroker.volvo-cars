@@ -679,9 +679,9 @@ class Volvo extends utils.Adapter {
             this.log.info('Speichere Tokens in Konfiguration...');
 
             const nativeUpdate = {
-                accessToken: this.accessToken,
-                refreshToken: this.refreshToken,
-                tokenExpiry: this.tokenExpiry.toISOString()
+                accessToken: this.accessToken ? this.encrypt(this.accessToken) : '',
+                refreshToken: this.refreshToken ? this.encrypt(this.refreshToken) : '',
+                tokenExpiry: this.tokenExpiry ? this.tokenExpiry.toISOString() : ''
             };
 
             if (options.resetOAuthFlags) {
@@ -796,6 +796,10 @@ class Volvo extends utils.Adapter {
             await this.refreshAccessToken();
         }
 
+        if (!this.accessToken) {
+            throw new Error('Kein gültiger Access Token vorhanden - bitte neu authentifizieren');
+        }
+
         try {
             this.incrementApiCounter();
 
@@ -829,6 +833,19 @@ class Volvo extends utils.Adapter {
 
             return response.data;
         } catch (error) {
+            if (error.response?.status === 401) {
+                if (!options._retried && this.refreshToken) {
+                    this.log.warn(`HTTP 401 (Unauthorized) bei [${endpoint}] - versuche Access Token zu erneuern...`);
+                    const refreshed = await this.refreshAccessToken();
+                    if (refreshed && this.accessToken) {
+                        return this.apiRequest(method, endpoint, data, { ...options, _retried: true });
+                    }
+                }
+                // Verhindert 401-Spam für alle weiteren Endpoints im laufenden Zyklus
+                this.accessToken = null;
+                await this.setStateAsync('info.connection', false, true).catch(() => {});
+            }
+
             if (error.response?.status === 429) {
                 const retryAfterSec = Number(error.response.headers?.['retry-after']);
                 const backoffMs = Number.isFinite(retryAfterSec) && retryAfterSec > 0
@@ -1060,6 +1077,10 @@ class Volvo extends utils.Adapter {
      */
     async updateVehicleData() {
         if (!this.vin) return;
+        if (!this.accessToken && !this.refreshToken) {
+            this.log.debug('Fahrzeug-Update übersprungen: Keine gültigen Tokens vorhanden');
+            return;
+        }
         if (this.isUpdating) {
             this.log.debug('Vorheriges Fahrzeug-Update läuft noch - übersprungen');
             return;
@@ -1067,17 +1088,26 @@ class Volvo extends utils.Adapter {
 
         this.isUpdating = true;
         try {
-            await this.updateLocation();
-            await this.updateOdometer();
-            await this.updateFuel();
-            await this.updateStatistics();
-            await this.updateBattery();
-            await this.updateDoors();
-            await this.updateWindows();
-            await this.updateLockStatus();
-            await this.updateEngineStatus();
-            await this.updateDiagnostics();
-            await this.updateTyres();
+            const tasks = [
+                () => this.updateLocation(),
+                () => this.updateOdometer(),
+                () => this.updateFuel(),
+                () => this.updateStatistics(),
+                () => this.updateBattery(),
+                () => this.updateDoors(),
+                () => this.updateWindows(),
+                () => this.updateLockStatus(),
+                () => this.updateEngineStatus(),
+                () => this.updateDiagnostics(),
+                () => this.updateTyres()
+            ];
+            for (const task of tasks) {
+                await task();
+                if (!this.accessToken) {
+                    this.log.warn('Fahrzeug-Update abgebrochen: Authentifizierung ungültig (bitte Credentials prüfen / OAuth neu starten).');
+                    break;
+                }
+            }
         } catch (error) {
             this.log.error(`Fehler beim Aktualisieren der Fahrzeugdaten: ${error.message}`);
         } finally {

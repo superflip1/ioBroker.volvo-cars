@@ -155,6 +155,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.5 (2026-12-30)
+* Fixed `401 UNAUTHORIZED` after restarts by encrypting `accessToken` and `refreshToken` via `this.encrypt()` before persisting to `encryptedNative` config
+* Added automatic single-retry token refresh on HTTP `401` in `apiRequest()` and early abort in `updateVehicleData()` to prevent cascading `401` log spam
+
 ### 0.2.4 (2026-12-30)
 * Removed `macos-latest` from the GitHub Actions CI matrix (testing `ubuntu-latest` and `windows-latest` on Node.js 22/24/26 per `@iobroker/repochecker`) to avoid GitHub macOS arm64 runner queue outages
 * Cleaned up unpublished pre-npm entries from `io-package.json` `common.news` (`[W2004]`)

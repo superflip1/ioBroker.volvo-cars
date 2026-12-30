@@ -248,6 +248,11 @@ describe('Package Files', () => {
             expect(oauthJs).to.include("require('node:https')");
         });
 
+        it('should encrypt encryptedNative tokens before persisting via extendForeignObjectAsync', () => {
+            expect(mainJs).to.include('this.encrypt(this.accessToken)');
+            expect(mainJs).to.include('this.encrypt(this.refreshToken)');
+        });
+
         it('should use 2-column layout (md: 6) for all scope checkboxes in tab_scopes', () => {
             const scopeItems = jsonConfig.items.tab_scopes.items;
             const scopeEntries = Object.entries(scopeItems).filter(([key]) => key.startsWith('scope_'));
