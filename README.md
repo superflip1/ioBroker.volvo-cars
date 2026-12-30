@@ -88,8 +88,8 @@ Defaults match the recommended template: all checked except `conve:honk_flash`, 
 
 ### Automatic callback (HTTPS / reverse proxy)
 1. Save credentials, Redirect URI, certificate selection (or disable HTTPS behind a reverse proxy), scopes, and optionally VIN.
-2. Click **Start OAuth login (show URL)** (no restart required) — *or* enable **Start OAuth flow on save** and save.
-3. Copy the authorization URL directly from the **OAuth Login URL** field using its copy-to-clipboard icon (or from the ioBroker log) and open it in your browser.
+2. Click **Start OAuth login (open in new tab)** (no restart required) — *or* enable **Start OAuth flow on save** and save.
+3. The Volvo ID login page opens in a new browser tab automatically. If a popup blocker prevents it, copy the URL from the **OAuth Login URL** field below (copy-to-clipboard icon) or from the ioBroker log.
 4. Sign in with your **Volvo ID** and **check "Remember me"**.
 
 ### Manual callback URL fallback
@@ -164,6 +164,10 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.8 (2026-12-30)
+* Opened the Volvo ID OAuth2 login page directly in a new browser tab when clicking **Start OAuth login (open in new tab)** (`openUrl: true`, `window: "_blank"`)
+* Kept the read-only copy-to-clipboard **OAuth Login URL** field and log output as fallback (e.g. if a browser popup blocker intervenes)
+
 ### 0.2.7 (2026-12-30)
 * Displayed the generated Volvo OAuth2 login URL directly in the Admin UI with a built-in copy-to-clipboard button (in addition to logs)
 * Added a 1-click **Start OAuth login (show URL)** button (`sendTo`, no adapter restart required) and automatic display after saving with `startOAuth` (`defaultSendTo`)

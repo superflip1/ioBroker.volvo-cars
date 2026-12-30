@@ -677,6 +677,8 @@ class Volvo extends utils.Adapter {
 
                 const authUrl = await this.beginOAuthFlow();
                 this.sendTo(obj.from, obj.command, {
+                    openUrl: authUrl,
+                    window: '_blank',
                     native: { oauthUrl: authUrl }
                 }, obj.callback);
             } else if (obj.command === 'getOAuthUrl') {

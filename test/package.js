@@ -200,6 +200,8 @@ describe('Package Files', () => {
             expect(creds).to.have.property('updateInterval');
             expect(creds._startOAuthBtn.type).to.equal('sendTo');
             expect(creds._startOAuthBtn.command).to.equal('startOAuth');
+            expect(creds._startOAuthBtn.openUrl).to.equal(true);
+            expect(creds._startOAuthBtn.window).to.equal('_blank');
             expect(creds._startOAuthBtn.useNative).to.equal(true);
             expect(creds.oauthUrl.type).to.equal('text');
             expect(creds.oauthUrl.readOnly).to.equal(true);

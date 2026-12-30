@@ -1,6 +1,6 @@
 {
   "name": "iobroker.volvo-cars",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Volvo Cars API integration for ioBroker (Keycloak OAuth2 + PKCE)",
   "author": {
     "name": "superflip1",

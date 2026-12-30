@@ -32,9 +32,9 @@
   "Energy Device API": "Energy Device API",
   "Location API": "Location API",
   "openid": "openid",
-  "Start OAuth login (show URL)": "启动 OAuth 登录（显示 URL）",
-  "Save credentials and scopes first, then click to start the callback server and show the Volvo ID login URL below and in logs.": "请先保存凭据和 scopes，然后点击以启动回调服务器并在下方及日志中显示 Volvo ID 登录 URL。",
   "Start OAuth flow on save (URL in Admin & logs)": "保存时启动 OAuth 流程（在管理界面和日志中显示 URL）",
   "OAuth Login URL (copy and open in browser)": "OAuth 登录 URL（复制并在浏览器中打开）",
-  "Click the copy icon, open this URL in your browser, log in with Volvo ID and check \"Remember me\".": "点击复制图标，在浏览器中打开此 URL，使用 Volvo ID 登录并勾选“Remember me”。"
+  "Click the copy icon, open this URL in your browser, log in with Volvo ID and check \"Remember me\".": "点击复制图标，在浏览器中打开此 URL，使用 Volvo ID 登录并勾选“Remember me”。",
+  "Start OAuth login (open in new tab)": "启动 OAuth 登录（在新标签页打开）",
+  "Save credentials and scopes first, then click to start the callback server, open Volvo ID login in a new tab, and show the URL below and in logs.": "请先保存凭据和 scopes，然后点击以启动回调服务器、在新标签页中打开 Volvo ID 登录页，并在下方及日志中显示 URL。"
 }
