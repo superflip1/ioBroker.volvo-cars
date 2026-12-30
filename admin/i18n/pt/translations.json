@@ -17,7 +17,6 @@
   "Use HTTPS for callback server (required by Volvo)": "Usar HTTPS para o servidor de callback (exigido pela Volvo)",
   "Enable for direct HTTPS callback using ioBroker certificates. Disable if a reverse proxy terminates HTTPS.": "Ative para callback HTTPS direto com certificados do ioBroker. Desative se um reverse proxy terminar o HTTPS.",
   "IMPORTANT during Volvo ID login: check \"Remember me\"! (With \"Remember me\": 90 days idle / 180 days max. Without: 60 min idle / 12 h max.)": "IMPORTANTE no login Volvo ID: marque \"Remember me\"! (Com: 90 dias inativo / 180 dias máx. Sem: 60 min / 12 h.)",
-  "Start OAuth flow (URL in logs)": "Iniciar fluxo OAuth (URL nos logs)",
   "Manual callback URL (fallback)": "URL de callback manual (alternativa)",
   "If automatic browser callback fails: paste the full URL from your browser address bar (https://...?state=...&code=...) and save.": "Se o callback automático falhar: cole o URL completo da barra de endereço (https://...?state=...&code=...) e guarde.",
   "Authenticated": "Autenticado",
@@ -32,5 +31,10 @@
   "Energy API": "Energy API",
   "Energy Device API": "Energy Device API",
   "Location API": "Location API",
-  "openid": "openid"
+  "openid": "openid",
+  "Start OAuth login (show URL)": "Iniciar login OAuth (mostrar URL)",
+  "Save credentials and scopes first, then click to start the callback server and show the Volvo ID login URL below and in logs.": "Salve primeiro as credenciais e os scopes, depois clique para iniciar o servidor de callback e mostrar a URL de login Volvo ID abaixo e nos logs.",
+  "Start OAuth flow on save (URL in Admin & logs)": "Iniciar fluxo OAuth ao salvar (URL no Admin e logs)",
+  "OAuth Login URL (copy and open in browser)": "URL de login OAuth (copie e abra no navegador)",
+  "Click the copy icon, open this URL in your browser, log in with Volvo ID and check \"Remember me\".": "Clique no ícone de copiar, abra esta URL no navegador, entre com Volvo ID e marque \"Remember me\"."
 }

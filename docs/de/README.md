@@ -71,7 +71,9 @@ Im Unterschied zu `ioBroker.volvo` (Login mit Volvo-ID E-Mail, Passwort und E-Ma
 | **Lokaler Callback-Port** | `3456` | Port des lokalen HTTP/HTTPS-Servers (darf hinter einem Reverse Proxy vom Redirect-URI-Port abweichen) |
 | **Bind-Adresse** | `0.0.0.0` | `0.0.0.0` für LAN-Zugriff, `127.0.0.1` nur lokal |
 | **HTTPS für Callback-Server verwenden** | `true` | Nutzt ioBroker-Zertifikate (`system.certificates` / Let's Encrypt Collection); deaktivieren hinter einem Reverse Proxy |
-| **OAuth-Flow starten** | `false` | Startet den Callback-Server und gibt den Login-Link in den Logs aus |
+| **OAuth-Login starten (URL anzeigen)** | Button | Startet den Callback-Server ohne Adapter-Neustart und zeigt den Login-Link direkt darunter zum Kopieren (sowie im Log) |
+| **OAuth-Flow beim Speichern starten** | `false` | Startet den Callback-Server nach „Speichern“ und zeigt den Login-Link ebenfalls im Admin UI (mit Kopier-Button) sowie im Log |
+| **OAuth Login URL** | *(read-only)* | Zeigt die aktive Login-URL mit Copy-to-Clipboard-Button (wird nicht in der Konfiguration gespeichert) |
 | **Manuelle Callback-URL (Fallback)** | – | Komplette Redirect-URL (`https://...?state=...&code=...`) aus der Browser-Adresszeile einfügen, falls der automatische Callback fehlschlägt |
 | **Update-Intervall (Sekunden)** | `300` | Abfrageintervall (`60`–`3600` Sekunden, serverseitig geclampt). Bei `300` s entstehen ca. ~288 Zyklen/Tag (Volvo-Limit: 10.000 Requests/Tag). |
 
@@ -91,8 +93,8 @@ Im Unterschied zu `ioBroker.volvo` (Login mit Volvo-ID E-Mail, Passwort und E-Ma
 
 #### Automatischer Callback (HTTPS / Reverse Proxy)
 1. Zugangsdaten, Redirect URI, Zertifikat (oder `HTTPS` aus hinter einem Reverse Proxy) und Scopes (sowie optional **VIN**) speichern.
-2. **„OAuth-Flow starten“** aktivieren und speichern.
-3. Login-Link aus dem ioBroker-Log im Browser öffnen.
+2. Auf **„OAuth-Login starten (URL anzeigen)“** klicken (ohne Neustart) — *oder* **„OAuth-Flow beim Speichern starten“** aktivieren und speichern.
+3. Den Login-Link direkt im Feld **„OAuth Login URL“** per Kopier-Icon kopieren (oder aus dem ioBroker-Log nehmen) und im Browser öffnen.
 4. Mit der **Volvo ID** anmelden und **unbedingt „Remember me“ anhaken!**
 
 #### Manueller Callback-URL-Fallback (ohne offenen Port / ohne Zertifikat)

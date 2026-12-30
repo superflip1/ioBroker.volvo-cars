@@ -49,6 +49,7 @@ class Volvo extends utils.Adapter {
 
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
 
         // Interner Status
@@ -69,6 +70,7 @@ class Volvo extends utils.Adapter {
         this.codeVerifier = null;
         this.codeChallenge = null;
         this.oauthState = null;
+        this.currentAuthUrl = null;
     }
 
 
@@ -427,6 +429,7 @@ class Volvo extends utils.Adapter {
         const payload = JSON.stringify({
             codeVerifier: this.codeVerifier || '',
             oauthState: this.oauthState || '',
+            authUrl: this.currentAuthUrl || '',
             createdAt: Date.now()
         });
         await fs.promises.writeFile(filePath, payload, { encoding: 'utf8', mode: 0o600 });
@@ -446,7 +449,8 @@ class Volvo extends utils.Adapter {
             }
             return {
                 codeVerifier: data.codeVerifier || null,
-                oauthState: data.oauthState || null
+                oauthState: data.oauthState || null,
+                authUrl: data.authUrl || null
             };
         } catch {
             return null;
@@ -566,58 +570,127 @@ class Volvo extends utils.Adapter {
     }
 
     /**
+     * Startet den OAuth-Callback-Server, generiert & persistiert die Login-URL
+     * und startet das Warten auf den Callback im Hintergrund.
+     * @returns {Promise<string>} Die erzeugte Volvo-OAuth2-Login-URL
+     */
+    async beginOAuthFlow() {
+        if (this.oauthServer) {
+            this.oauthServer.stop();
+            this.oauthServer = null;
+        }
+
+        const redirectUri = this.getRedirectUri();
+        const oauthPort = this.getOAuthPort();
+        const callbackPath = this.getCallbackPath();
+        const bindAddress = this.getOAuthBindAddress();
+        const tlsOptions = this.config.secure ? await this.loadHttpsCertificates() : null;
+        const protocol = tlsOptions ? 'https' : 'http';
+
+        this.log.info('Starte OAuth-Flow (Keycloak + PKCE)...');
+        this.log.info(`Redirect URI: ${redirectUri}`);
+        this.log.info(`Lokaler Callback-Server: ${protocol}://${bindAddress}:${oauthPort}${callbackPath}`);
+
+        const server = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions, this.log, this);
+        this.oauthServer = server;
+        await server.start();
+
+        const authUrl = this.getAuthorizationUrl();
+        this.currentAuthUrl = authUrl;
+        await this.persistPendingOAuth();
+
+        this.log.info('═══════════════════════════════════════════════════════');
+        this.log.info('WICHTIG: Öffne diese URL in deinem Browser (auch direkt im Admin UI kopierbar):');
+        this.log.info(authUrl);
+        this.log.info('💡 TIPP: Beim Volvo ID Login "Remember me" anhaken!');
+        this.log.info('   Ohne "Remember me": 60 Min Idle / 12 Std Max');
+        this.log.info('   Mit  "Remember me": 90 Tage Idle / 180 Tage Max');
+        this.log.info('💡 FALLBACK: Falls der Browser-Callback fehlschlägt, die komplette');
+        this.log.info('   Redirect-URL (https://...?state=...&code=...) im Admin unter');
+        this.log.info('   "Manuelle Callback-URL (Fallback)" einfügen und Speichern.');
+        this.log.info('═══════════════════════════════════════════════════════');
+
+        void this.awaitOAuthCallback(server, this.oauthState);
+        return authUrl;
+    }
+
+    /**
+     * Wartet im Hintergrund auf den Authorization Code und tauscht ihn gegen Tokens
+     * @param {OAuthServer} server
+     * @param {string} expectedState
+     */
+    async awaitOAuthCallback(server, expectedState) {
+        try {
+            this.log.info('Warte auf Authorization Code...');
+            const code = await server.waitForCode(CONFIG.OAUTH_TIMEOUT_MS, expectedState);
+
+            if (this.oauthServer !== server) {
+                return;
+            }
+
+            this.log.info('Authorization Code empfangen! Tausche gegen Tokens...');
+            await this.exchangeAuthorizationCode(code);
+            this.log.info('✅ OAuth-Flow erfolgreich abgeschlossen!');
+        } catch (error) {
+            if (this.oauthServer === server) {
+                this.log.error(`OAuth-Flow fehlgeschlagen: ${error.message}`);
+                server.stop();
+                this.oauthServer = null;
+                this.currentAuthUrl = null;
+            }
+        }
+    }
+
+    /**
      * Startet den OAuth-Flow mit lokalem Callback-Server
      */
     async startOAuthFlow() {
         try {
-            if (this.oauthServer) {
-                this.oauthServer.stop();
-                this.oauthServer = null;
-            }
-
-            const redirectUri = this.getRedirectUri();
-            const oauthPort = this.getOAuthPort();
-            const callbackPath = this.getCallbackPath();
-            const bindAddress = this.getOAuthBindAddress();
-            const tlsOptions = this.config.secure ? await this.loadHttpsCertificates() : null;
-            const protocol = tlsOptions ? 'https' : 'http';
-
-            this.log.info('Starte OAuth-Flow (Keycloak + PKCE)...');
-            this.log.info(`Redirect URI: ${redirectUri}`);
-            this.log.info(`Lokaler Callback-Server: ${protocol}://${bindAddress}:${oauthPort}${callbackPath}`);
-
-            // OAuth Server starten
-            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions, this.log, this);
-
-            const authUrl = this.getAuthorizationUrl();
-            await this.persistPendingOAuth();
-            this.log.info('═══════════════════════════════════════════════════════');
-            this.log.info('WICHTIG: Öffne diese URL in deinem Browser:');
-            this.log.info(authUrl);
-            this.log.info('💡 TIPP: Beim Volvo ID Login "Remember me" anhaken!');
-            this.log.info('   Ohne "Remember me": 60 Min Idle / 12 Std Max');
-            this.log.info('   Mit  "Remember me": 90 Tage Idle / 180 Tage Max');
-            this.log.info('💡 FALLBACK: Falls der Browser-Callback fehlschlägt, die komplette');
-            this.log.info('   Redirect-URL (https://...?state=...&code=...) im Admin unter');
-            this.log.info('   "Manuelle Callback-URL (Fallback)" einfügen und Speichern.');
-            this.log.info('═══════════════════════════════════════════════════════');
-
-            // Warte auf Code mit State-Prüfung
-            this.log.info('Warte auf Authorization Code...');
-            const code = await this.oauthServer.waitForCode(CONFIG.OAUTH_TIMEOUT_MS, this.oauthState);
-
-            this.log.info('Authorization Code empfangen! Tausche gegen Tokens...');
-
-            // Code gegen Tokens tauschen (speichert Tokens & setzt OAuth-Flags atomar zurück)
-            await this.exchangeAuthorizationCode(code);
-
-            this.log.info('✅ OAuth-Flow erfolgreich abgeschlossen!');
-
+            await this.beginOAuthFlow();
         } catch (error) {
             this.log.error(`OAuth-Flow fehlgeschlagen: ${error.message}`);
             if (this.oauthServer) {
                 this.oauthServer.stop();
+                this.oauthServer = null;
             }
+            this.currentAuthUrl = null;
+        }
+    }
+
+    /**
+     * Verarbeitet Admin-UI Nachrichten (sendTo / defaultSendTo)
+     * @param {ioBroker.Message} obj
+     */
+    async onMessage(obj) {
+        if (!obj || !obj.command || !obj.callback) {
+            return;
+        }
+
+        try {
+            if (obj.command === 'startOAuth') {
+                if (!this.config.clientId || !this.config.clientSecret || !this.config.vccApiKey) {
+                    this.sendTo(obj.from, obj.command, {
+                        error: 'Bitte zuerst Client ID, Client Secret und VCC API Key speichern!'
+                    }, obj.callback);
+                    return;
+                }
+
+                const authUrl = await this.beginOAuthFlow();
+                this.sendTo(obj.from, obj.command, {
+                    native: { oauthUrl: authUrl }
+                }, obj.callback);
+            } else if (obj.command === 'getOAuthUrl') {
+                if (this.currentAuthUrl) {
+                    this.sendTo(obj.from, obj.command, this.currentAuthUrl, obj.callback);
+                    return;
+                }
+                const pending = await this.loadPendingOAuth();
+                // null zurückgeben, wenn kein Flow aktiv ist, damit der Speichern-Button nicht aktiviert wird
+                this.sendTo(obj.from, obj.command, pending?.authUrl || null, obj.callback);
+            }
+        } catch (error) {
+            this.log.error(`onMessage [${obj.command}] Fehler: ${error.message}`);
+            this.sendTo(obj.from, obj.command, { error: error.message }, obj.callback);
         }
     }
 
@@ -658,6 +731,7 @@ class Volvo extends utils.Adapter {
             this.codeVerifier = null;
             this.codeChallenge = null;
             this.oauthState = null;
+            this.currentAuthUrl = null;
 
             this.log.info('OAuth2 Authentifizierung erfolgreich!');
         } catch (error) {
@@ -1579,6 +1653,7 @@ class Volvo extends utils.Adapter {
                 this.oauthServer.stop();
                 this.oauthServer = null;
             }
+            this.currentAuthUrl = null;
             this.setStateAsync('info.connection', false, true).catch(() => {});
             callback();
         } catch {

@@ -88,8 +88,8 @@ Defaults match the recommended template: all checked except `conve:honk_flash`, 
 
 ### Automatic callback (HTTPS / reverse proxy)
 1. Save credentials, Redirect URI, certificate selection (or disable HTTPS behind a reverse proxy), scopes, and optionally VIN.
-2. Enable **Start OAuth flow** and save.
-3. Open the authorization URL from the ioBroker log in your browser.
+2. Click **Start OAuth login (show URL)** (no restart required) — *or* enable **Start OAuth flow on save** and save.
+3. Copy the authorization URL directly from the **OAuth Login URL** field using its copy-to-clipboard icon (or from the ioBroker log) and open it in your browser.
 4. Sign in with your **Volvo ID** and **check "Remember me"**.
 
 ### Manual callback URL fallback
@@ -164,6 +164,11 @@ npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.2.7 (2026-12-30)
+* Displayed the generated Volvo OAuth2 login URL directly in the Admin UI with a built-in copy-to-clipboard button (in addition to logs)
+* Added a 1-click **Start OAuth login (show URL)** button (`sendTo`, no adapter restart required) and automatic display after saving with `startOAuth` (`defaultSendTo`)
+* Enabled `common.messagebox` and improved `OAuthServer.stop()` timeout cleanup
+
 ### 0.2.6 (2026-12-30)
 * Updated adapter display title (`titleLang`) to `Volvo Cars (OAuth2)` to clearly distinguish it from `ioBroker.volvo`
 * Added a dedicated section in `README.md` and `docs/de/README.md` explaining Volvo's official Keycloak OAuth2 + PKCE migration and differences from `ioBroker.volvo`

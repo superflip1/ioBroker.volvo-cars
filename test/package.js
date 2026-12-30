@@ -99,6 +99,7 @@ describe('Package Files', () => {
         it('should be configured as daemon mode and cloud connection', () => {
             expect(ioPackage.common.mode).to.equal('daemon');
             expect(ioPackage.common.connectionType).to.equal('cloud');
+            expect(ioPackage.common.messagebox).to.equal(true);
         });
 
         it('should have required native config fields including non-localhost HTTPS callback and encryptedNative', () => {
@@ -197,6 +198,14 @@ describe('Package Files', () => {
             expect(creds._certs.type).to.equal('certificates');
             expect(creds).to.have.property('manualCallbackUrl');
             expect(creds).to.have.property('updateInterval');
+            expect(creds._startOAuthBtn.type).to.equal('sendTo');
+            expect(creds._startOAuthBtn.command).to.equal('startOAuth');
+            expect(creds._startOAuthBtn.useNative).to.equal(true);
+            expect(creds.oauthUrl.type).to.equal('text');
+            expect(creds.oauthUrl.readOnly).to.equal(true);
+            expect(creds.oauthUrl.copyToClipboard).to.equal(true);
+            expect(creds.oauthUrl.doNotSave).to.equal(true);
+            expect(creds.oauthUrl.defaultSendTo).to.equal('getOAuthUrl');
         });
 
         it('should have identical translation keys across all 11 admin/i18n languages including all scope labels', () => {

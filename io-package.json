@@ -1,9 +1,22 @@
 {
   "common": {
     "name": "volvo-cars",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "tier": 3,
     "news": {
+      "0.2.7": {
+        "en": "Displayed the Volvo OAuth2 login URL directly in the Admin UI with a copy-to-clipboard button (1-click button via sendTo and automatic display after saving with startOAuth)",
+        "de": "Volvo OAuth2-Login-URL direkt im Admin UI mit Copy-to-Clipboard-Button angezeigt (1-Klick-Button per sendTo sowie automatisch nach dem Speichern mit startOAuth)",
+        "ru": "URL входа Volvo OAuth2 теперь отображается прямо в Admin UI с кнопкой копирования в буфер обмена (кнопка в 1 клик через sendTo и автопоказ после сохранения с startOAuth)",
+        "pt": "URL de login Volvo OAuth2 exibida diretamente na Admin UI com botão de copiar para a área de transferência (botão de 1 clique via sendTo e exibição automática após salvar com startOAuth)",
+        "nl": "Volvo OAuth2-inlog-URL direct in de Admin UI weergegeven met kopieerknop (1-klikknop via sendTo en automatische weergave na opslaan met startOAuth)",
+        "fr": "URL de connexion Volvo OAuth2 affichée directement dans l'Admin UI avec bouton copier (bouton en 1 clic via sendTo et affichage automatique après enregistrement avec startOAuth)",
+        "it": "URL di accesso Volvo OAuth2 mostrata direttamente nella Admin UI con pulsante copia negli appunti (pulsante 1 clic via sendTo e visualizzazione automatica dopo il salvataggio con startOAuth)",
+        "es": "URL de inicio de sesión Volvo OAuth2 mostrada directamente en la Admin UI con botón de copiar (botón de 1 clic vía sendTo y visualización automática tras guardar con startOAuth)",
+        "pl": "URL logowania Volvo OAuth2 wyświetlany bezpośrednio w Admin UI z przyciskiem kopiowania do schowka (przycisk 1 kliknięciem przez sendTo oraz automatyczne wyświetlanie po zapisie z startOAuth)",
+        "uk": "URL входу Volvo OAuth2 відображається безпосередньо в Admin UI з кнопкою копіювання в буфер обміну (кнопка в 1 клік через sendTo та автопоказ після збереження з startOAuth)",
+        "zh-cn": "在 Admin UI 中直接显示 Volvo OAuth2 登录 URL 并附带一键复制按钮（支持通过 sendTo 一键启动，以及勾选 startOAuth 保存后自动显示）"
+      },
       "0.2.6": {
         "en": "Updated adapter title to 'Volvo Cars (OAuth2)' to clearly distinguish from ioBroker.volvo and documented the official Volvo Keycloak OAuth2 + PKCE migration and scope advantages in README",
         "de": "Adapter-Titel auf 'Volvo Cars (OAuth2)' zur klaren Abgrenzung von ioBroker.volvo geändert und die offizielle Volvo-Umstellung auf Keycloak OAuth2 + PKCE samt Scope-Vorteilen im README hervorgehoben",
@@ -110,6 +123,7 @@
     "mode": "daemon",
     "type": "vehicle",
     "compact": true,
+    "messagebox": true,
     "connectionType": "cloud",
     "dataSource": "poll",
     "adminUI": {

@@ -17,7 +17,6 @@
   "Use HTTPS for callback server (required by Volvo)": "Usar HTTPS para el servidor de callback (obligatorio en Volvo)",
   "Enable for direct HTTPS callback using ioBroker certificates. Disable if a reverse proxy terminates HTTPS.": "Activar para callback HTTPS directo con certificados de ioBroker. Desactivar si un proxy inverso gestiona HTTPS.",
   "IMPORTANT during Volvo ID login: check \"Remember me\"! (With \"Remember me\": 90 days idle / 180 days max. Without: 60 min idle / 12 h max.)": "IMPORTANTE al iniciar sesión en Volvo ID: marque \"Remember me\". (Con: 90 días inactivo / 180 días máx. Sin: 60 min / 12 h.)",
-  "Start OAuth flow (URL in logs)": "Iniciar flujo OAuth (URL en logs)",
   "Manual callback URL (fallback)": "URL de callback manual (alternativa)",
   "If automatic browser callback fails: paste the full URL from your browser address bar (https://...?state=...&code=...) and save.": "Si el callback automático falla: pegue la URL completa de la barra de direcciones (https://...?state=...&code=...) y guarde.",
   "Authenticated": "Autenticado",
@@ -32,5 +31,10 @@
   "Energy API": "Energy API",
   "Energy Device API": "Energy Device API",
   "Location API": "Location API",
-  "openid": "openid"
+  "openid": "openid",
+  "Start OAuth login (show URL)": "Iniciar sesión OAuth (mostrar URL)",
+  "Save credentials and scopes first, then click to start the callback server and show the Volvo ID login URL below and in logs.": "Guarda primero las credenciales y los scopes, luego haz clic para iniciar el servidor de callback y mostrar la URL de Volvo ID abajo y en los registros.",
+  "Start OAuth flow on save (URL in Admin & logs)": "Iniciar flujo OAuth al guardar (URL en Admin y registros)",
+  "OAuth Login URL (copy and open in browser)": "URL de inicio de sesión OAuth (copiar y abrir en navegador)",
+  "Click the copy icon, open this URL in your browser, log in with Volvo ID and check \"Remember me\".": "Haz clic en el icono de copiar, abre esta URL en el navegador, inicia sesión con Volvo ID y marca \"Remember me\"."
 }
