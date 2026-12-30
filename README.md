@@ -89,8 +89,6 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 | Parameter | Standard | Beschreibung |
 |-----------|----------|--------------|
 | **Update-Intervall (Sekunden)** | `300` | Abfrageintervall (`60`–`3600` Sekunden, serverseitig geclampt). Bei `300` s entstehen ca. ~288 Zyklen/Tag (Volvo-Limit: 10.000 Requests/Tag). |
-| **Energieverbrauch** | `kWh/100km` | Einheit (`kWh/100km` oder `mi/kWh`) |
-| **Kraftstoffverbrauch** | `l/100km` | Einheit (`l/100km`, `mpg_uk` oder `mpg_us`) |
 
 ---
 
@@ -163,10 +161,19 @@ volvo-cars.0
 
 ---
 
-### Tests
+### Tests & Linting
 
 ```bash
+npm run lint
 npm test
+```
+
+### Veröffentlichung / Pre-Release Check
+
+Sobald das GitHub-Repository auf **public** umgestellt ist, vor dem Einreichen ins offizielle ioBroker-Repository einmalig den Repo-Checker ausführen:
+
+```bash
+npx @iobroker/repochecker superflip1/ioBroker.volvo-cars
 ```
 
 ### Changelog
@@ -175,7 +182,9 @@ npm test
 * Hardened security: strict `state.val === true` check + 5s cooldown + `finally` reset on vehicle commands, removed token/GPS/code logging & HTML echo, escaped HTML in OAuth Admin message, added 15s HTTP timeouts, single-flight token refresh lock, and HTTP 429 backoff
 * Improved performance & lifecycle: async TLS cert loading (`fs.promises.readFile`), `setStateChangedAsync` for telemetry, overlap guard (`isUpdating`), managed timer cleanup in `onUnload()`, central `CONFIG` constants
 * Fixed `discoverVehicles()` for Connected Vehicle API v2 object array (`[{ vin }]`) + VIN validation (`normalizeVin`)
+* Populated `{VIN}.info.*` once at startup (`GET vehicles/{vin}`), `{VIN}.fuel.distanceToEmpty` (`GET vehicles/{vin}/statistics`), and `{VIN}.engine.hoursToService` (`GET vehicles/{vin}/diagnostics`)
 * Moved optional `vin` input field to the **Credentials** tab
+* Cleanup: removed unused `lib/volvo-api.js`, legacy markdown drafts (`DEVELOPMENT.md`, `QUICKSTART.md`, `SETUP.md`), unused `onMessage`/`testPing` handlers, and unused consumption unit settings; added `.gitattributes` and real ESLint script
 
 #### 0.1.1 (2026-12-30)
 * Added HTTPS support in `OAuthServer` using ioBroker certificates (`system.certificates` / Let's Encrypt collections)

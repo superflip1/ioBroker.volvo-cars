@@ -48,7 +48,6 @@ class Volvo extends utils.Adapter {
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
         this.on('unload', this.onUnload.bind(this));
-        this.on('message', this.onMessage.bind(this));
 
         // Interner Status
         this.updateInterval = null;
@@ -71,167 +70,8 @@ class Volvo extends utils.Adapter {
     }
 
 
-    // =====================================================
-    // MESSAGE HANDLER (sendTo vom Admin-Button)
-    // =====================================================
-    async onMessage(obj) {
-        this.log.info(`📨 Message empfangen: ${obj.command} von ${obj.from}`);
-        
-        if (!obj || !obj.command) {
-            this.log.warn('Leere Message erhalten');
-            return;
-        }
-    
-        try {
-            switch (obj.command) {
-                case 'startOAuth':
-                    	await this.handleStartOAuthMessage(obj);
-                    	break;
-		case 'testPing':
-    			this.log.info('🎉 PING-TEST ERFOLGREICH!');
-    			if (obj.callback) {
-        			this.sendTo(obj.from, 'testPing', {
-            			result: '✅ Adapter antwortet!',
-            			success: true
-        			}, obj.callback);
-    			}
-    			break;
-                default:
-                    this.log.warn(`❓ Unbekannter Befehl: ${obj.command}`);
-                    if (obj.callback) {
-                        this.sendTo(obj.from, obj.command, {
-                            error: `Unbekannter Befehl: ${obj.command}`
-                        }, obj.callback);
-                    }
-                    break;
-            }
-        } catch (error) {
-            this.log.error(`💥 Message Fehler: ${error.message}`);
-            if (obj.callback) {
-                this.sendTo(obj.from, obj.command, {
-                    error: error.message
-                }, obj.callback);
-            }
-        }
-    }
-
-    
-    // =====================================================
-    // OAUTH BUTTON HANDLER (Hauptlogik)
-    // =====================================================
-    async handleStartOAuthMessage(obj) {
-        // 1. Callback PRÜFEN (Button-Spinner!)
-        if (!obj.callback) {
-            this.log.error("❌ Kein Callback in Message - Button wird endlos drehen!");
-            return;
-        }
-    
-        try {
-            this.log.info('🔐 OAuth-Flow wird über Admin-Button gestartet...');
-    
-            // 2. Konfiguration validieren
-            if (!this.config.clientId || !this.config.clientSecret) {
-                const error = 'Client-ID und Client-Secret müssen konfiguriert sein';
-                this.log.error(`❌ ${error}`);
-                this.sendTo(obj.from, obj.command, { error }, obj.callback);
-                return;
-            }
-    
-            this.log.info('✅ Config OK - starte OAuth Server...');
-    
-            // 3. Vorherigen OAuth Server sauber stoppen, damit geänderter Port/Pfad/Bind greift
-            if (this.oauthServer) {
-                this.oauthServer.stop();
-                this.oauthServer = null;
-            }
-
-            const redirectUri = this.getRedirectUri();
-            const oauthPort = this.getOAuthPort();
-            const callbackPath = this.getCallbackPath();
-            const bindAddress = this.getOAuthBindAddress();
-            const tlsOptions = this.config.secure ? await this.loadHttpsCertificates() : null;
-            const protocol = tlsOptions ? 'https' : 'http';
-
-            this.oauthServer = new OAuthServer(oauthPort, callbackPath, bindAddress, tlsOptions, this.log);
-            this.log.info(`🚀 OAuth Callback-Server wird auf ${protocol}://${bindAddress}:${oauthPort}${callbackPath} gestartet...`);
-            await this.oauthServer.start();
-
-            // 4. Auth-URL generieren (mit PKCE + state) und für manuellen Fallback persistieren
-            const authUrl = this.getAuthorizationUrl();
-            await this.persistPendingOAuth();
-            this.log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-            this.log.info(`🔗 OAuth-Flow gestartet! Redirect URI: ${redirectUri}`);
-            this.log.info(`💡 WICHTIG: Beim Volvo ID Login "Remember me" anhaken (90d idle / 180d max statt 60min / 12h)!`);
-            this.log.info(`💡 Fallback: Falls der Browser-Callback fehlschlägt, kopiere die komplette Redirect-URL in "Manuelle Callback-URL" und speichere.`);
-            this.log.info(`Auth-URL: ${authUrl}`);
-            this.log.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
-            const safeAuthUrl = OAuthServer.escapeHtml(authUrl);
-            const safeRedirectUri = OAuthServer.escapeHtml(redirectUri);
-            const safeBindAddress = OAuthServer.escapeHtml(bindAddress);
-            const safeCallbackPath = OAuthServer.escapeHtml(callbackPath);
-
-            // 5. HTML-Antwort sofort zurücksenden (Button-Feedback!)
-            const message = `<div style="margin-top: 15px; padding: 15px; 
-                             background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); 
-                             border-left: 5px solid #2196f3; border-radius: 8px; 
-                             box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                <div style="font-weight: bold; color: #1976d2; margin-bottom: 8px;">
-                    🔑 <strong>Volvo OAuth2 Authentifizierung (Keycloak + PKCE)</strong>
-                </div>
-                <div style="margin-bottom: 10px; color: #424242;">
-                    Klicke auf den Link, um dich bei Volvo anzumelden (bitte <strong>&bdquo;Remember me&ldquo;</strong> anhaken!):
-                </div>
-                <a href="${safeAuthUrl}" target="_blank" rel="noopener noreferrer" 
-                   style="display: inline-block; padding: 10px 15px; background: #1976d2; 
-                          color: white; text-decoration: none; border-radius: 6px; 
-                          font-weight: 500; word-break: break-all; max-width: 100%; 
-                          box-shadow: 0 2px 4px rgba(25,118,210,0.3);">
-                    📱 Volvo Authentifizierung starten
-                </a>
-                <div style="margin-top: 12px; padding: 8px; background: rgba(76,175,80,0.1); 
-                            border-radius: 4px; font-size: 13px; color: #2e7d32;">
-                    <em>✅ Callback: ${safeRedirectUri} (lokal: ${safeBindAddress}:${oauthPort}${safeCallbackPath})</em>
-                </div>
-            </div>`;
-
-            // 6. Callback JETZT aufrufen (Spinner stoppt!)
-            this.sendTo(obj.from, obj.command, {
-                result: message,
-                authUrl: authUrl
-            }, obj.callback);
-
-            // 7. Im Hintergrund auf Code warten und State prüfen
-            this.log.info('⏳ Warte im Hintergrund auf Authorization Code (5min)...');
-
-            this.oauthServer.waitForCode(CONFIG.OAUTH_TIMEOUT_MS, this.oauthState)
-                .then(async (code) => {
-                    this.log.info('🎉 Authorization Code empfangen! → Token-Exchange...');
-                    try {
-                        await this.exchangeAuthorizationCode(code);
-                        this.log.info('✅ OAuth-Flow vollständig erfolgreich!');
-                    } catch (exchangeError) {
-                        this.log.error(`💥 Token-Exchange fehlgeschlagen: ${exchangeError.message}`);
-                    }
-                })
-                .catch((waitError) => {
-                    this.log.error(`⏰ OAuth-Timeout oder Fehler: ${waitError.message}`);
-                });
-
-        } catch (error) {
-            this.log.error(`💥 OAuth-Start fehlgeschlagen: ${error.message}`);
-            this.log.error(`Stack: ${error.stack}`);
-
-            // Auch bei Fehler: Callback aufrufen!
-            this.sendTo(obj.from, obj.command, {
-                error: `OAuth-Start fehlgeschlagen: ${error.message}`
-            }, obj.callback);
-        }
-    }
-
     /**
-     * Adapter wird gestartet
-     * *** FIX: Adapter läuft auch OHNE Refresh Token weiter ***
+     * Adapter wird gestartet (läuft auch ohne Refresh Token im Wartezustand weiter)
      */
     async onReady() {
         this.log.info('Volvo Adapter wird gestartet...');
@@ -357,6 +197,7 @@ class Volvo extends utils.Adapter {
 
                 if (this.vin) {
                     await this.createVehicleObjects();
+                    await this.updateVehicleInfo();
                     await this.updateVehicleData();
 
                     if (this.updateInterval) {
@@ -805,8 +646,8 @@ class Volvo extends utils.Adapter {
         }
     }
 
-     /**
-     * *** NEU: Speichert Tokens persistent in der Konfiguration ***
+    /**
+     * Speichert Tokens persistent in der Konfiguration
      */
     async saveTokensToConfig() {
         try {
@@ -1077,11 +918,11 @@ class Volvo extends utils.Adapter {
 
         // Odometer
         await this.createChannelObjects(vin, 'odometer', 'Kilometerstand', {
-	    'value': { type: 'number', role: 'value.distance', name: 'Kilometerstand', unit: 'km' },
+            'value': { type: 'number', role: 'value.distance', name: 'Kilometerstand', unit: 'km' },
             'timestamp': { type: 'string', role: 'date', name: 'Zeitstempel' }
         });
 
-        // Tyres (Reifen) ***
+        // Tyres (Reifen)
         await this.createChannelObjects(vin, 'tyres', 'Reifen', {
             'frontLeft': { type: 'string', role: 'text', name: 'Vorne Links' },
             'frontLeftTimestamp': { type: 'string', role: 'date', name: 'Vorne Links Zeitstempel' },
@@ -1197,16 +1038,98 @@ class Volvo extends utils.Adapter {
             await this.updateLocation();
             await this.updateOdometer();
             await this.updateFuel();
+            await this.updateStatistics();
             await this.updateBattery();
             await this.updateDoors();
             await this.updateWindows();
             await this.updateLockStatus();
             await this.updateEngineStatus();
+            await this.updateDiagnostics();
             await this.updateTyres();
         } catch (error) {
             this.log.error(`Fehler beim Aktualisieren der Fahrzeugdaten: ${error.message}`);
         } finally {
             this.isUpdating = false;
+        }
+    }
+
+    /**
+     * Ruft statische Fahrzeuginformationen einmalig beim Adapterstart ab (info.model, info.modelYear, info.vin)
+     */
+    async updateVehicleInfo() {
+        if (!this.vin) return;
+        if (!this.config.scope_conve_vehicle_relation) {
+            this.log.debug('Fahrzeug-Info übersprungen: Scope "conve:vehicle_relation" nicht aktiviert');
+            return;
+        }
+
+        try {
+            const data = await this.apiRequest('GET', `vehicles/${this.vin}`, null, { silent404: true });
+            const details = data?.data;
+            if (!details || typeof details !== 'object') {
+                return;
+            }
+
+            const model = details.descriptions?.model || details.model;
+            if (model !== undefined && model !== null && model !== '') {
+                await this.setStateChangedAsync(`${this.vin}.info.model`, String(model), true);
+            }
+
+            const modelYear = Number(details.modelYear);
+            if (Number.isFinite(modelYear)) {
+                await this.setStateChangedAsync(`${this.vin}.info.modelYear`, modelYear, true);
+            }
+
+            const vinValue = details.vin || this.vin;
+            if (vinValue) {
+                await this.setStateChangedAsync(`${this.vin}.info.vin`, String(vinValue), true);
+            }
+
+            this.log.debug('Fahrzeuginformationen (info.*) beim Start aktualisiert');
+        } catch (error) {
+            this.log.debug(`Fehler beim Abrufen der Fahrzeuginformationen: ${error.message}`);
+        }
+    }
+
+    /**
+     * Ruft Tank-Restreichweite über den Statistics-Endpoint ab (fuel.distanceToEmpty)
+     */
+    async updateStatistics() {
+        if (!this.config.scope_conve_trip_statistics) {
+            this.log.debug('Statistics-Updates übersprungen: Scope "conve:trip_statistics" nicht aktiviert');
+            return;
+        }
+
+        try {
+            const data = await this.apiRequest('GET', `vehicles/${this.vin}/statistics`, null, { silent404: true });
+            const distRaw = data?.data?.distanceToEmptyTank?.value ?? data?.data?.distanceToEmpty?.value;
+            if (distRaw !== undefined && Number.isFinite(Number(distRaw))) {
+                await this.setStateChangedAsync(`${this.vin}.fuel.distanceToEmpty`, Number(distRaw), true);
+            }
+            this.log.debug('Statistics-Daten aktualisiert');
+        } catch (error) {
+            this.log.debug(`Fehler beim Abrufen der Statistiken: ${error.message}`);
+        }
+    }
+
+    /**
+     * Ruft Diagnose-Werte ab (engine.hoursToService)
+     */
+    async updateDiagnostics() {
+        if (!this.config.scope_conve_diagnostics_workshop) {
+            this.log.debug('Diagnostics-Updates übersprungen: Scope "conve:diagnostics_workshop" nicht aktiviert');
+            return;
+        }
+
+        try {
+            const data = await this.apiRequest('GET', `vehicles/${this.vin}/diagnostics`, null, { silent404: true });
+            const hoursRaw = data?.data?.engineHoursToService?.value;
+            if (hoursRaw !== undefined && Number.isFinite(Number(hoursRaw))) {
+                await this.setStateChangedAsync(`${this.vin}.engine.hoursToService`, Number(hoursRaw), true);
+            }
+            this.log.debug('Diagnostics-Daten aktualisiert');
+        } catch (error) {
+            this.log.debug(`Fehler beim Abrufen der Diagnosedaten: ${error.message}`);
         }
     }
 

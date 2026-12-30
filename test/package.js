@@ -53,6 +53,7 @@ describe('Package Files', () => {
         it('should have required scripts', () => {
             expect(packageJson.scripts).to.have.property('test');
             expect(packageJson.scripts).to.have.property('lint');
+            expect(packageJson.scripts.lint).to.include('eslint');
         });
 
         it('should require Node.js >= 20', () => {
@@ -132,13 +133,25 @@ describe('Package Files', () => {
     });
 
     describe('Main Files', () => {
-        it('required adapter files should exist', () => {
+        it('should not contain removed unused unit settings', () => {
+            expect(ioPackage.native).to.not.have.property('energyConsumptionUnit');
+            expect(ioPackage.native).to.not.have.property('fuelConsumptionUnit');
+            expect(jsonConfig.items.tab_settings.items).to.not.have.property('energyConsumptionUnit');
+            expect(jsonConfig.items.tab_settings.items).to.not.have.property('fuelConsumptionUnit');
+        });
+
+        it('required adapter files should exist and legacy leftovers should be removed', () => {
             expect(fs.existsSync(path.join(__dirname, '../main.js'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../lib/oauth-server.js'))).to.be.true;
-            expect(fs.existsSync(path.join(__dirname, '../lib/volvo-api.js'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../admin/jsonConfig.json'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../README.md'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../LICENSE'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../.gitattributes'))).to.be.true;
+
+            expect(fs.existsSync(path.join(__dirname, '../lib/volvo-api.js'))).to.be.false;
+            expect(fs.existsSync(path.join(__dirname, '../DEVELOPMENT.md'))).to.be.false;
+            expect(fs.existsSync(path.join(__dirname, '../QUICKSTART.md'))).to.be.false;
+            expect(fs.existsSync(path.join(__dirname, '../SETUP.md'))).to.be.false;
         });
     });
 

@@ -404,7 +404,7 @@
       "items": {
         "_pollingHeader": {
           "type": "header",
-          "text": "Abfrage & Einheiten",
+          "text": "Abfrage-Intervall",
           "size": 4
         },
         "updateInterval": {
@@ -424,50 +424,6 @@
             "color": "#666",
             "marginTop": 5
           }
-        },
-        "_divider6": {
-          "type": "divider"
-        },
-        "_unitsHeader": {
-          "type": "header",
-          "text": "Einheiten",
-          "size": 4
-        },
-        "energyConsumptionUnit": {
-          "type": "select",
-          "label": "Energieverbrauch",
-          "options": [
-            {
-              "value": "kWh/100km",
-              "label": "kWh/100km"
-            },
-            {
-              "value": "mi/kWh",
-              "label": "mi/kWh"
-            }
-          ],
-          "sm": 12,
-          "md": 6
-        },
-        "fuelConsumptionUnit": {
-          "type": "select",
-          "label": "Kraftstoffverbrauch",
-          "options": [
-            {
-              "value": "l/100km",
-              "label": "l/100km"
-            },
-            {
-              "value": "mpg_uk",
-              "label": "mpg (UK)"
-            },
-            {
-              "value": "mpg_us",
-              "label": "mpg (US)"
-            }
-          ],
-          "sm": 12,
-          "md": 6
         }
       }
     }

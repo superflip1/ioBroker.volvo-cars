@@ -5,8 +5,8 @@
     "tier": 3,
     "news": {
       "0.2.0": {
-        "en": "Security, performance, and architecture hardening (strict command validation + cooldown, HTTP timeouts, single-flight token refresh, 429 backoff, async cert loading, smart state writes, timer cleanup, HTML/log redaction), fixed VIN auto-discovery, and moved VIN to Credentials tab",
-        "de": "Security-, Performance- und Architektur-Härtung (strikte Befehlsprüfung + Cooldown, HTTP-Timeouts, Single-Flight-Token-Refresh, 429-Backoff, asynchrones Zertifikat-Laden, setStateChangedAsync, Timer-Cleanup, HTML-/Log-Redaktion), VIN-Auto-Erkennung repariert und VIN in Tab Credentials verschoben"
+        "en": "Security, performance, and architecture hardening, fixed VIN auto-discovery, moved VIN to Credentials tab, populated info/fuel range/service hours via Connected Vehicle API v2, enabled ESLint, and removed legacy files & unused settings",
+        "de": "Security-, Performance- und Architektur-Härtung, VIN-Auto-Erkennung repariert, VIN in Tab Credentials verschoben, info/Tank-Reichweite/Service-Stunden über Connected Vehicle API v2 befüllt, ESLint aktiviert und Altlasten entfernt"
       },
       "0.1.1": {
         "en": "Added HTTPS callback support via ioBroker certificates, manual callback URL fallback, and migrated battery updates to Volvo Energy API v2",
@@ -90,8 +90,6 @@
     "accessToken": "",
     "refreshToken": "",
     "tokenExpiry": "",
-    "energyConsumptionUnit": "kWh/100km",
-    "fuelConsumptionUnit": "l/100km",
     "scope_openid": true,
     "scope_conve_battery_charge_level": true,
     "scope_conve_brake_status": true,
