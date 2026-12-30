@@ -54,6 +54,7 @@ describe('Package Files', () => {
 
         it('should have required scripts', () => {
             expect(packageJson.scripts).to.have.property('test');
+            expect(packageJson.scripts).to.have.property('test:integration');
             expect(packageJson.scripts).to.have.property('lint');
             expect(packageJson.scripts).to.have.property('release');
             expect(packageJson.scripts.lint).to.include('eslint');
@@ -164,6 +165,7 @@ describe('Package Files', () => {
             expect(fs.existsSync(path.join(__dirname, '../.gitattributes'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../.releaseconfig.json'))).to.be.true;
             expect(fs.existsSync(path.join(__dirname, '../.github/workflows/test-and-release.yml'))).to.be.true;
+            expect(fs.existsSync(path.join(__dirname, '../test/integration.js'))).to.be.true;
 
             expect(fs.existsSync(path.join(__dirname, '../lib/volvo-api.js'))).to.be.false;
             expect(fs.existsSync(path.join(__dirname, '../DEVELOPMENT.md'))).to.be.false;

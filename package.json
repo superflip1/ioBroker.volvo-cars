@@ -53,6 +53,7 @@
   "scripts": {
     "test:package": "mocha test/package.js",
     "test:unit": "mocha test/unit.js",
+    "test:integration": "mocha test/integration.js --exit",
     "test": "mocha test/package.js test/unit.js",
     "lint": "eslint main.js lib/",
     "release": "release-script"
