@@ -41,19 +41,17 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
    - **Client ID** (Format `vid-dc-...`)
    - **Client Secret** *(wird nur einmal angezeigt — sofort sicher speichern!)*
    - **VCC API Key**
-3. **Redirect URI** mit **`https://`** eintragen — Volvo erzwingt `https://` bei neuen Keycloak-Apps, z.B.:
-   - `https://<deine-domain>:<port>/callback` (direkter HTTPS-Callback auf ioBroker oder über Reverse Proxy)
-   - `https://localhost:3000/callback` (für lokalen Tunnel oder manuellen Callback-URL-Fallback)
+3. **Redirect URI (Callback URL)** registrieren:
+   - **Wofür ist der Callback da?** Nach dem Login bei Volvo leitet dein Browser den einmaligen `Authorization Code` (inkl. `state`) an diese URL zurück, damit der Adapter ihn automatisch gegen Access- und Refresh-Token tauschen kann.
+   - **Wohin muss sie zeigen?** Auf dein **ioBroker-System** — entweder direkt auf den HTTPS-Callback-Server dieses Adapters (z.B. `https://dein-iobroker.example.com:3456/callback`) oder auf einen vorgeschalteten Reverse Proxy, der intern an den lokalen Callback-Port des ioBroker weiterleitet.
+   - **Volvo-Vorgaben:** Es **muss `https://`** verwendet werden und **`localhost` ist seitens Volvo nicht mehr zulässig** (erfordert eine gültige Domain/Subdomain, z.B. über DynDNS). Falls dein ioBroker nicht direkt über HTTPS erreichbar ist, kannst du dennoch eine `https://`-Domain eintragen und die Redirect-URL aus der Browser-Adresszeile über den **Manuellen Callback-URL-Fallback** einfügen.
 4. **Scopes** auswählen und exakt dieselben Häkchen später im Adapter-Tab **„Scopes (Volvo Portal)“** setzen.
    - *Hinweis:* Nicht in deiner App aktivierte Scopes lehnt Keycloak mit `invalid_scope` ab.
 
-#### 3. VIN (Fahrzeug-Identifizierungsnummer) bereithalten
+#### 3. VIN (optional)
 
-- Die **17-stellige VIN** (z.B. `YV1...`) findest du:
-  - im Fahrzeugschein / Zulassungsschein,
-  - hinter der Windschutzscheibe (unten links),
-  - in der Volvo Cars App oder
-  - direkt im Volvo Developer Portal bei deinem verknüpften Fahrzeug.
+- Die **17-stellige VIN** (z.B. `YV1...`) wird nach erfolgreicher Authentifizierung **automatisch über die Volvo API ermittelt** — du musst sie nur angeben, wenn mehrere Fahrzeuge mit deiner Volvo ID verknüpft sind oder du gezielt ein bestimmtes Fahrzeug auswählen möchtest.
+- Bei Bedarf findest du die VIN im Fahrzeugschein / Zulassungsschein, hinter der Windschutzscheibe (unten links), in der Volvo Cars App oder direkt im Volvo Developer Portal bei deinem verknüpften Fahrzeug.
 
 ---
 
@@ -67,7 +65,7 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 | **Client Secret** | – | Client Secret aus dem Volvo Developer Portal |
 | **VCC API Key** | – | VCC API Key aus dem Developer Portal |
 | **VIN** *(optional)* | – | 17-stellige VIN (z.B. `YV1...`). Wenn leer, wird das erste verknüpfte Fahrzeug automatisch über `/vehicles` erkannt; bei mehreren Fahrzeugen hier gezielt eintragen. |
-| **Redirect URI (Callback URL)** | `https://localhost:3000/callback` | Exakt die im Developer Portal eingetragene Callback-URI (Volvo erfordert `https://`) |
+| **Redirect URI (Callback URL)** | `https://localhost:3000/callback` | Exakt die im Developer Portal eingetragene Callback-URI auf dein ioBroker-System (Volvo erfordert **`https://`**; **`localhost` ist nicht mehr zulässig** — z.B. `https://<deine-domain>:<port>/callback`) |
 | **Lokaler Callback-Port** | `3000` | Port des lokalen HTTP/HTTPS-Servers (darf hinter einem Reverse Proxy vom Redirect-URI-Port abweichen) |
 | **Bind-Adresse** | `0.0.0.0` | `0.0.0.0` für LAN-Zugriff, `127.0.0.1` nur lokal |
 | **HTTPS für Callback-Server verwenden** | `true` | Nutzt ioBroker-Zertifikate (`system.certificates` / Let's Encrypt Collection); deaktivieren hinter einem Reverse Proxy |
@@ -90,7 +88,7 @@ Dieser Adapter bindet Volvo-Fahrzeuge über die offizielle **Volvo Cars API** mi
 ### OAuth2 Authentifizierung & Session-Laufzeit
 
 #### Automatischer Callback (HTTPS / Reverse Proxy)
-1. Zugangsdaten, Redirect URI, Zertifikat (oder `HTTPS` aus hinter einem Reverse Proxy), Scopes und **VIN** speichern.
+1. Zugangsdaten, Redirect URI, Zertifikat (oder `HTTPS` aus hinter einem Reverse Proxy) und Scopes (sowie optional **VIN**) speichern.
 2. **„OAuth-Flow starten“** aktivieren und speichern.
 3. Login-Link aus dem ioBroker-Log im Browser öffnen.
 4. Mit der **Volvo ID** anmelden und **unbedingt „Remember me“ anhaken!**
